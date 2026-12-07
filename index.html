@@ -83,6 +83,14 @@ body{
 @media (max-width:900px){
   .hero{grid-template-columns:1fr}
   .rows{grid-template-columns:1fr}
+  /* Small screens: intro, about, music player, skills, contact */
+  .page{gap:28px}
+  .hero,.rows{display:contents}
+  .intro{order:1;padding-top:clamp(16px,4vw,40px)}
+  .about{order:2;border-top:1px solid var(--line);padding-top:32px}
+  .music{order:3}
+  .skills{order:4;border-top:1px solid var(--line);padding-top:32px}
+  .find{order:5}
 }
 @media (min-width:1500px){ body{font-size:18px} }
 
