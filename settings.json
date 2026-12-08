@@ -1,0 +1,163 @@
+{
+  "_READ_ME": "Edit the values on the right side of the colons. Keep the quotes (\") around text, keep the commas at the end of lines, and use true / false (no quotes) to switch things on or off. Lines starting with _ are just notes and do nothing.",
+
+  "site": {
+    "language": "en",
+    "title": "Maxvel",
+    "description": "Maxvel, 15. Python, HTML and 3D printing.",
+    "favicon": "👾",
+    "themeColor": "",
+    "_themeColor_note": "Browser bar colour on phones. Leave empty to use the background colour."
+  },
+
+  "features": {
+    "_note": "Switch whole parts of the site on or off with true / false.",
+    "snow": true,
+    "santaHat": true,
+    "viewCounter": true,
+    "discordPresence": true,
+    "musicPlayer": true,
+    "disableRightClick": true,
+    "showAbout": true,
+    "showSkills": true,
+    "showContact": true
+  },
+
+  "brand": {
+    "_note": "Top left: maxvel.top  (text + separator + suffix)",
+    "show": true,
+    "text": "maxvel",
+    "separator": ".",
+    "suffix": "top"
+  },
+
+  "hero": {
+    "name": "Maxvel",
+    "tagline": "Coding, 3D printing, CAD and drones.",
+    "age": {
+      "show": true,
+      "text": "16 y/o",
+      "_birthDate_note": "Optional: put a date like 2010-05-23 here and write \"{age} y/o\" as the text above. The age then updates by itself every birthday.",
+      "birthDate": ""
+    }
+  },
+
+  "about": {
+    "label": "about",
+    "greeting": "Hey, I'm Maxvel.",
+    "paragraphs": [
+      "In my free time, I'm into coding, 3D printing and CAD design. I enjoy building things, experimenting with technology and turning ideas into real-world projects. Whether it's writing a script, designing a 3D model or bringing something to life with my 3D printer, I love creating things myself.",
+      "I fly drones and mainly use them to photograph landscapes."
+    ]
+  },
+
+  "skills": {
+    "label": "skills",
+    "items": [
+      { "text": "programming/", "url": "https://github.com/MAXVEL187", "newTab": false },
+      { "text": "3d-printing/", "url": "skills/3d-printing", "newTab": false },
+      { "text": "drones/", "url": "skills/drones", "newTab": false }
+    ]
+  },
+
+  "contact": {
+    "label": "contact me",
+    "_icons_note": "icon can be: tiktok, instagram, github, discord, mail, youtube, website, link",
+    "_copy_note": "\"copy\": true makes the button copy the value to the clipboard instead of opening a link.",
+    "links": [
+      { "icon": "tiktok",    "label": "tiktok",    "value": "@maxvel187",         "url": "https://www.tiktok.com/@maxvel187",    "newTab": true },
+      { "icon": "instagram", "label": "instagram", "value": "@maxvel187_",        "url": "https://www.instagram.com/maxvel187_", "newTab": true },
+      { "icon": "github",    "label": "github",    "value": "MAXVEL187",          "url": "https://github.com/MAXVEL187",         "newTab": true },
+      { "icon": "discord",   "label": "discord",   "value": "qwet.x",             "copy": true, "tooltip": "Click to copy" },
+      { "icon": "mail",      "label": "mail",      "value": "contact@maxvel.top", "url": "mailto:contact@maxvel.top" }
+    ]
+  },
+
+  "music": {
+    "_note": "Needs features.musicPlayer = true. Files go in the assets folder.",
+    "title": "Metamorphosis - emi",
+    "file": "assets/music.mp3",
+    "cover": "assets/music.png",
+    "subtitle": "music.mp3",
+    "defaultVolume": 80,
+    "startWithLoopOn": false,
+    "texts": {
+      "ready": "ready",
+      "playing": "playing",
+      "paused": "paused",
+      "finished": "finished",
+      "error": "error: assets/music.mp3 not found"
+    }
+  },
+
+  "discord": {
+    "_note": "Live Discord status (via Lanyard). When something is playing/listening, it replaces the music player. Needs features.discordPresence = true.",
+    "userId": "1311342572836229203",
+    "pollSeconds": 10,
+    "realtime": true,
+    "maxActivities": 2,
+    "texts": {
+      "defaultName": "discord",
+      "connecting": "connecting",
+      "offline": "offline",
+      "activityKinds": {
+        "0": "Playing",
+        "1": "Streaming",
+        "2": "Listening to",
+        "3": "Watching",
+        "5": "Competing in"
+      },
+      "elapsed": "elapsed"
+    }
+  },
+
+  "counter": {
+    "_note": "Visitor counter in the top right. Needs features.viewCounter = true.",
+    "apiUrl": "https://fanciful-sprite-df79ee.netlify.app/.netlify/functions/counter",
+    "label": "views",
+    "tooltip": "Total page views",
+    "countVisits": true,
+    "refreshSeconds": 30,
+    "errorText": "?"
+  },
+
+  "snow": {
+    "_note": "Needs features.snow = true.",
+    "minFlakes": 45,
+    "maxFlakes": 170,
+    "_density_note": "Bigger number = fewer flakes on the screen.",
+    "density": 9000,
+    "sizeMultiplier": 1,
+    "speedMultiplier": 1,
+    "_color_note": "Red, green, blue (0-255) separated by commas.",
+    "color": "235, 243, 255"
+  },
+
+  "texts": {
+    "copied": "Copied: {value}",
+    "copyFailed": "{label}: {value}",
+    "settingsError": "Couldn't load settings.json. Check it for typos (a missing comma or quote) and make sure the site is opened through a web server, not by double-clicking the file."
+  },
+
+  "theme": {
+    "_note": "Colours are hex codes like #ff0000. Delete a line to get the default back.",
+    "colors": {
+      "background": "#0a0c11",
+      "panel": "#0f1219",
+      "surface": "#131826",
+      "border": "#232a3b",
+      "track": "#1a2030",
+      "dots": "#1a2030",
+      "shadow": "#05060a",
+      "text": "#cdd5e6",
+      "textBright": "#ffffff",
+      "textDim": "#69738f",
+      "accent": "#9b8cff",
+      "accent2": "#56d4f0",
+      "online": "#7ee0a1"
+    },
+    "_font_note": "Leave empty for the default monospace look. Example: \"Courier New\"",
+    "font": "",
+    "maxWidth": "1500px"
+  }
+}

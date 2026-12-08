@@ -1,33 +1,34 @@
 <!DOCTYPE html>
 <!--
-  HOW TO REMOVE THE WINTER STUFF
-  Snow:  1. delete the css rule  #snow{...}
-         2. in the script block at the bottom, delete everything between
-            "WINTER: snow START" and "WINTER: snow END"
-  Hat:   delete the <svg class="hat">...</svg> inside the <h1 class="name"> and the css rule  .hat{...}
-  (The old terminal version is saved as index-terminal.html.)
+  Everything you'd want to change lives in settings.json.
+  This file only draws the page from that data. The page stays hidden
+  until settings.json is loaded, so nothing flickers.
 -->
-<html lang="en">
+<html lang="en" class="loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maxvel</title>
-<meta name="description" content="Maxvel, 15. Python, HTML and 3D printing.">
+<title>&nbsp;</title>
+<meta name="description" content="">
 <meta name="theme-color" content="#0a0c11">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%BE%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:,">
+<script>try{var __b=localStorage.getItem('bgc');if(__b)document.documentElement.style.background=__b}catch(e){}</script>
 <style>
+html.loading body{visibility:hidden}
 :root{
-  --bg:#0a0c11; --panel:#0f1219; --line:#232a3b; --txt:#cdd5e6; --dim:#69738f;
-  --acc:#9b8cff; --acc2:#56d4f0; --ok:#7ee0a1;
+  --bg:#0a0c11; --panel:#0f1219; --surface:#131826; --line:#232a3b; --track:#1a2030; --dots:#1a2030; --shadow:#05060a;
+  --txt:#cdd5e6; --strong:#ffffff; --dim:#69738f;
+  --acc:#9b8cff; --acc2:#56d4f0; --ok:#7ee0a1; --maxw:1500px;
   --mono:'JetBrains Mono','Fira Code',ui-monospace,'Cascadia Code',Consolas,Menlo,monospace;
 }
+
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg)}
 body{
   min-height:100vh; min-height:100dvh; display:flex; flex-direction:column;
   color:var(--txt); font:16px/1.65 var(--mono); overflow-x:hidden;
   background:
-    radial-gradient(circle at 1px 1px,#1a2030 1px,transparent 0) 0 0/22px 22px,
+    radial-gradient(circle at 1px 1px,var(--dots) 1px,transparent 0) 0 0/22px 22px,
     var(--bg);
   padding:clamp(12px,2.2vw,28px) clamp(14px,3.5vw,56px);
 }
@@ -36,23 +37,23 @@ body{
 .hl{color:var(--acc2)}
 
 /* Top strip */
-.top{width:100%;max-width:1500px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{width:100%;max-width:var(--maxw);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{font-size:15px}
 .views{
   display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font-size:14px;line-height:1.2;
-  background:#131826;border:1px solid var(--line);border-radius:6px;box-shadow:3px 3px 0 #05060a;
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:3px 3px 0 var(--shadow);
   transition:transform .12s,box-shadow .12s,border-color .12s;cursor:default;
 }
 .views:hover{border-color:var(--acc);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--acc)}
 .views svg{width:18px;height:18px;flex:none;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.views-n{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;min-width:1ch;text-align:right}
+.views-n{color:var(--strong);font-weight:700;font-variant-numeric:tabular-nums;min-width:1ch;text-align:right}
 .views-l{color:var(--dim);font-size:12px}
 .views::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s ease-in-out infinite;flex:none}
 @keyframes pulse{50%{opacity:.35}}
 @media (max-width:420px){.views-l{display:none}}
 
 /* Page: open layout, no boxes except the player */
-.page{width:100%;max-width:1500px;margin:0 auto;flex:1;display:flex;flex-direction:column}
+.page{width:100%;max-width:var(--maxw);margin:0 auto;flex:1;display:flex;flex-direction:column}
 .lbl{font-size:14px;font-weight:400;color:var(--dim);margin-bottom:16px}
 .lbl::before{content:"~/";color:var(--acc)}
 
@@ -62,17 +63,17 @@ body{
 }
 .name{
   position:relative; display:inline-block; margin-top:.4em;
-  font-size:clamp(60px,12vw,176px); line-height:1; font-weight:800; letter-spacing:-.04em; color:#fff; cursor:default;
+  font-size:clamp(60px,12vw,176px); line-height:1; font-weight:800; letter-spacing:-.04em; color:var(--strong); cursor:default;
 }
 .lead{margin-top:22px;font-size:clamp(17px,1.7vw,26px);color:var(--txt);max-width:30ch;line-height:1.45}
 .age{margin-top:8px}
 
-.music{background:rgba(15,18,25,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;box-shadow:6px 6px 0 #05060a;padding:22px}
+.music{background:rgba(15,18,25,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);padding:22px}
 
 .rows{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,6vw,96px);border-top:1px solid var(--line);padding:32px 0}
 .about p{max-width:64ch}
 .about p+p{margin-top:14px}
-.about .hi{color:#fff;font-size:1.25em;font-weight:700}
+.about .hi{color:var(--strong);font-size:1.25em;font-weight:700}
 .files{list-style:none;display:grid;gap:6px;font-size:1.2em}
 .files a{color:var(--acc2);text-decoration:none}
 .files a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -97,10 +98,10 @@ body{
 /* Discord presence */
 .pr-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px}
 .pr-av{position:relative;width:30px;height:30px;flex:none}
-.pr-av img{width:100%;height:100%;display:block;object-fit:cover;border:1px solid var(--line);background:#131826}
-.pr-av i{position:absolute;right:-4px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:#747f8d;border:2px solid #0f1219}
+.pr-av img{width:100%;height:100%;display:block;object-fit:cover;border:1px solid var(--line);background:var(--surface)}
+.pr-av i{position:absolute;right:-4px;bottom:-4px;width:11px;height:11px;border-radius:50%;background:#747f8d;border:2px solid var(--panel)}
 .pr-av i.online{background:#3ba55d}.pr-av i.idle{background:#faa61a}.pr-av i.dnd{background:#ed4245}
-.pr-name{color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-name{color:var(--strong);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pr-live{margin-left:auto;display:flex;align-items:center;gap:6px}
 .pr-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);animation:blink 2s ease-in-out infinite}
 .pr-live.off::before{background:#e4686b;animation:none}
@@ -111,18 +112,18 @@ body{
 .act{display:flex;gap:16px;align-items:center;min-height:0;min-width:0;overflow:hidden;line-height:1.3}
 .acts.two .act{gap:12px}
 .act+.act{border-top:1px dashed var(--line);padding-top:10px}
-.a-cover{position:relative;width:120px;height:120px;flex:none;background:#131826;border:1px solid var(--line);box-shadow:4px 4px 0 #05060a;display:grid;place-items:center;color:var(--dim);font-size:30px}
+.a-cover{position:relative;width:120px;height:120px;flex:none;background:var(--surface);border:1px solid var(--line);box-shadow:4px 4px 0 var(--shadow);display:grid;place-items:center;color:var(--dim);font-size:30px}
 .a-cover img.big{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.a-cover img.small{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;object-fit:cover;border:2px solid #0f1219;border-radius:50%;background:#131826}
-.acts.two .a-cover{width:60px;height:60px;font-size:20px;box-shadow:3px 3px 0 #05060a}
+.a-cover img.small{position:absolute;right:-6px;bottom:-6px;width:34px;height:34px;object-fit:cover;border:2px solid var(--panel);border-radius:50%;background:var(--surface)}
+.acts.two .a-cover{width:60px;height:60px;font-size:20px;box-shadow:3px 3px 0 var(--shadow)}
 .acts.two .a-cover img.small{width:20px;height:20px;right:-5px;bottom:-5px}
 .a-body{flex:1;min-width:0}
 .a-kind{font-size:11px;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:var(--acc2);display:flex;align-items:center;gap:8px}
-.a-title{font-size:20px;font-weight:800;color:#fff;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-title{font-size:20px;font-weight:800;color:var(--strong);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a-line{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acts.two .a-title{font-size:15px;line-height:1.25}
 .acts.two .a-line{font-size:12px}
-.a-bar{height:6px;margin:10px 0 4px;background:#1a2030}
+.a-bar{height:6px;margin:10px 0 4px;background:var(--track)}
 .a-bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .a-times{display:flex;justify-content:space-between;font-size:12px}
 .acts.two .a-bar{margin:5px 0 0}
@@ -137,11 +138,11 @@ body{
 
 /* Music player */
 .pl{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.cover{position:relative;width:112px;height:112px;flex:none;background:#131826;border:1px solid var(--line);box-shadow:4px 4px 0 #05060a;overflow:hidden;display:grid;place-items:center;color:var(--dim);font-size:34px}
+.cover{position:relative;width:112px;height:112px;flex:none;background:var(--surface);border:1px solid var(--line);box-shadow:4px 4px 0 var(--shadow);overflow:hidden;display:grid;place-items:center;color:var(--dim);font-size:34px}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .pl-body{flex:1;min-width:230px}
 .pl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.pl-title{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.pl-title{font-size:22px;font-weight:800;color:var(--strong);letter-spacing:-.01em;line-height:1.2}
 .pl-sub{font-size:13px}
 .eq{display:flex;gap:3px;align-items:flex-end;height:22px;flex:none}
 .eq i{width:4px;height:100%;background:var(--acc2);transform-origin:bottom;transform:scaleY(.12)}
@@ -151,14 +152,14 @@ body{
 .eq i:nth-child(4){animation-duration:.65s!important;animation-delay:-.1s!important}
 @keyframes eq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
 .pl input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:8px;margin:14px 0 6px;cursor:pointer;
-  background:linear-gradient(90deg,var(--acc),var(--acc2)) 0 0/var(--p,0%) 100% no-repeat,#1a2030;border-radius:0}
+  background:linear-gradient(90deg,var(--acc),var(--acc2)) 0 0/var(--p,0%) 100% no-repeat,var(--track);border-radius:0}
 .pl input[type=range]::-webkit-slider-runnable-track{height:8px;background:transparent}
-.pl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-3px;background:#fff;border:2px solid var(--acc);border-radius:0;box-shadow:2px 2px 0 #05060a}
+.pl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-3px;background:var(--strong);border:2px solid var(--acc);border-radius:0;box-shadow:2px 2px 0 var(--shadow)}
 .pl input[type=range]::-moz-range-track{background:transparent;height:8px}
-.pl input[type=range]::-moz-range-thumb{width:10px;height:10px;background:#fff;border:2px solid var(--acc);border-radius:0;box-shadow:2px 2px 0 #05060a}
+.pl input[type=range]::-moz-range-thumb{width:10px;height:10px;background:var(--strong);border:2px solid var(--acc);border-radius:0;box-shadow:2px 2px 0 var(--shadow)}
 .pl-times{display:flex;justify-content:space-between;font-size:12px}
 .pl-ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-.pb{width:38px;height:38px;display:grid;place-items:center;padding:0;background:#131826;border:1px solid var(--line);border-radius:6px;box-shadow:3px 3px 0 #05060a;cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.pb{width:38px;height:38px;display:grid;place-items:center;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:3px 3px 0 var(--shadow);cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
 .pb:hover{border-color:var(--acc);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--acc)}
 .pb:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--acc)}
 .pb.big{width:46px;height:46px;border-color:var(--acc)}
@@ -177,8 +178,8 @@ body{
 .btn{
   display:inline-flex;align-items:center;gap:10px;padding:10px 14px;
   color:var(--txt);text-decoration:none;font:inherit;font-size:14px;cursor:pointer;
-  background:#131826;border:1px solid var(--line);border-radius:6px;
-  box-shadow:3px 3px 0 #05060a;transition:transform .12s,box-shadow .12s,border-color .12s;
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+  box-shadow:3px 3px 0 var(--shadow);transition:transform .12s,box-shadow .12s,border-color .12s;
 }
 .btn svg{width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .btn:hover{border-color:var(--acc);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--acc)}
@@ -189,7 +190,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 #toast{
   position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:10;
-  background:#131826;border:1px solid var(--acc);color:#fff;padding:8px 14px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--acc);color:var(--strong);padding:8px 14px;border-radius:6px;
   font-size:14px;transition:.2s;pointer-events:none;
 }
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -198,21 +199,19 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .hat{position:absolute;left:-.16em;top:-.5em;width:.78em;height:auto;transform:rotate(-16deg);transform-origin:70% 90%;pointer-events:none;filter:drop-shadow(2px 3px 0 rgba(5,6,10,.55))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.fatal{max-width:60ch;margin:12vh auto;padding:0 20px;color:var(--txt);font:16px/1.6 var(--mono)}
 </style>
+<noscript><style>html.loading body{visibility:visible}</style></noscript>
 </head>
-<script>
-document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-});
-</script>
 <body>
 
 <header class="top">
-  <div class="brand ps">maxvel<b>.</b>top</div>
-  <div class="views" title="Total page views" aria-live="polite">
+  <div class="brand ps"></div>
+  <div class="views" aria-live="polite">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
     <span class="views-n" id="view-count">…</span>
-    <span class="views-l">views</span>
+    <span class="views-l"></span>
   </div>
 </header>
 
@@ -220,25 +219,25 @@ document.addEventListener('contextmenu', function(e) {
 
   <section class="hero">
     <div class="intro">
-      <h1 class="name">Maxvel<svg class="hat" viewBox="0 0 100 90" aria-hidden="true"><path d="M12 68C16 36 40 10 74 14c6 0 10 6 10 12 2 18 6 32 10 42z" fill="#d62839"/><path d="M60 16c10 24 20 42 34 52H70C66 50 62 30 60 16z" fill="#a8192a" opacity=".55"/><rect x="4" y="62" width="92" height="21" rx="10.5" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/><circle cx="80" cy="17" r="10" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/></svg></h1>
-      <p class="lead">Coding, 3D printing, CAD and drones.</p>
-      <p class="dim age">16 y/o</p>
+      <h1 class="name"><span class="name-t"></span><svg class="hat" viewBox="0 0 100 90" aria-hidden="true"><path d="M12 68C16 36 40 10 74 14c6 0 10 6 10 12 2 18 6 32 10 42z" fill="#d62839"/><path d="M60 16c10 24 20 42 34 52H70C66 50 62 30 60 16z" fill="#a8192a" opacity=".55"/><rect x="4" y="62" width="92" height="21" rx="10.5" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/><circle cx="80" cy="17" r="10" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/></svg></h1>
+      <p class="lead"></p>
+      <p class="dim age"></p>
     </div>
     <div class="music" aria-label="Music / Discord activity">
       <div class="pres" hidden aria-live="polite">
         <div class="pr-head">
           <div class="pr-av"><img alt="" hidden><i></i></div>
-          <span class="pr-name">discord</span>
-          <span class="pr-live dim off">connecting</span>
+          <span class="pr-name"></span>
+          <span class="pr-live dim off"></span>
         </div>
         <div class="acts one"></div>
       </div>
       <div class="player">
         <div class="pl">
-        <div class="cover"><span>♪</span><img src="assets/music.png" alt="Metamorphosis - emi cover" onerror="this.remove()"></div>
+        <div class="cover"><span>♪</span><img alt="" onerror="this.remove()"></div>
         <div class="pl-body">
           <div class="pl-top">
-            <div><div class="pl-title">Metamorphosis - emi</div><div class="pl-sub dim">music.mp3 - <span class="pl-state">ready</span></div></div>
+            <div><div class="pl-title"></div><div class="pl-sub dim"><span class="pl-file"></span> - <span class="pl-state"></span></div></div>
             <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           </div>
           <input class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek">
@@ -257,7 +256,7 @@ document.addEventListener('contextmenu', function(e) {
             </div>
           </div>
         </div>
-        <audio preload="metadata" src="assets/music.mp3"></audio>
+        <audio preload="metadata"></audio>
       </div>
       </div>
     </div>
@@ -265,296 +264,436 @@ document.addEventListener('contextmenu', function(e) {
 
   <section class="rows">
     <div class="about">
-      <h2 class="lbl">about</h2>
-      <p class="hi">Hey, I'm Maxvel.</p>
-      <p>In my free time, I'm into coding, 3D printing and CAD design. I enjoy building things, experimenting with technology and turning ideas into real-world projects. Whether it's writing a script, designing a 3D model or bringing something to life with my 3D printer, I love creating things myself.</p>
-      <p>I fly drones and mainly use them to photograph landscapes.</p>
+      <h2 class="lbl"></h2>
+      <p class="hi"></p>
     </div>
     <div class="skills">
-      <h2 class="lbl">skills</h2>
-      <ul class="files">
-        <li><a class="n" href="https://github.com/MAXVEL187">programming/</a></li>
-        <li><a class="n" href="skills/3d-printing">3d-printing/</a></li>
-        <li><a class="n" href="skills/drones">drones/</a></li>
-      </ul>
+      <h2 class="lbl"></h2>
+      <ul class="files"></ul>
     </div>
   </section>
 
   <section class="find">
-    <h2 class="lbl">contact me</h2>
-    <div class="links">
-      <a class="btn" href="https://www.tiktok.com/@maxvel187" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M14 3v11.2a3.7 3.7 0 1 1-3.7-3.7"/><path d="M14 3c.3 2.7 2 4.5 5 4.8"/></svg><span><small>tiktok</small><b>@maxvel187</b></span></a>
-      <a class="btn" href="https://www.instagram.com/maxvel187_" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/></svg><span><small>instagram</small><b>@maxvel187_</b></span></a>
-      <a class="btn" href="https://github.com/MAXVEL187" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg><span><small>github</small><b>MAXVEL187</b></span></a>
-      <button class="btn" type="button" data-copy="qwet.x" title="Click to copy"><svg viewBox="0 0 24 24"><path d="M7.5 6.2c3-1.2 6-1.2 9 0 1.9 2.8 2.9 6 3 9.6-1.4 1.2-3 1.9-4.6 2.2l-1-1.8M7.5 6.2c-1.9 2.8-2.9 6-3 9.6 1.4 1.2 3 1.9 4.6 2.2l1-1.8"/><circle cx="9.4" cy="12.2" r="1.2"/><circle cx="14.6" cy="12.2" r="1.2"/></svg><span><small>discord</small><b>qwet.x</b></span></button>
-      <a class="btn" href="mailto:contact@maxvel.top"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg><span><small>mail</small><b>contact@maxvel.top</b></span></a>
-    </div>
+    <h2 class="lbl"></h2>
+    <div class="links"></div>
   </section>
 
 </main>
 <div id="toast" role="status"></div>
 
 <script>
-const toast = document.getElementById('toast');
-
-/* Only one audio at a time */
-document.addEventListener('play', e => {
-  document.querySelectorAll('audio').forEach(x => { if (x !== e.target) x.pause(); });
-}, true);
-
-/* Discord presence (live via Lanyard) */
-/* Music player (no autoplay, the visitor presses play) */
-function initPlayer(root){
-  const $ = q => root.querySelector(q);
-  const a = $('audio'), pl = $('.pl'), seek = $('.seek'), vol = $('.vol'), st = $('.pl-state');
-  const tc = $('.t-cur'), td = $('.t-dur');
-  const mm = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '-:--';
-  const fill = el => el.style.setProperty('--p', (el.value / el.max * 100) + '%');
-  let scrub = false;
-  a.volume = 0.8; fill(seek); fill(vol);
-
-  $('.b-play').addEventListener('click', () => { a.paused ? a.play().catch(() => {}) : a.pause(); });
-  $('.b-back').addEventListener('click', () => { a.currentTime = Math.max(0, a.currentTime - 10); });
-  $('.b-fwd').addEventListener('click', () => { if (a.duration) a.currentTime = Math.min(a.duration, a.currentTime + 10); });
-  const loop = $('.b-loop');
-  loop.addEventListener('click', () => { a.loop = !a.loop; loop.classList.toggle('act', a.loop); loop.setAttribute('aria-pressed', a.loop); });
-  const mute = $('.b-mute');
-  mute.addEventListener('click', () => { a.muted = !a.muted; mute.classList.toggle('muted', a.muted); });
-  vol.addEventListener('input', () => { a.volume = vol.value / 100; a.muted = false; mute.classList.remove('muted'); fill(vol); });
-
-  seek.addEventListener('pointerdown', () => { scrub = true; });
-  addEventListener('pointerup', () => { scrub = false; });
-  seek.addEventListener('input', () => {
-    fill(seek);
-    if (a.duration){ const t = seek.value / seek.max * a.duration; a.currentTime = t; tc.textContent = mm(t); }
-  });
-
-  a.addEventListener('loadedmetadata', () => { td.textContent = mm(a.duration); });
-  a.addEventListener('timeupdate', () => {
-    tc.textContent = mm(a.currentTime);
-    if (!scrub && a.duration){ seek.value = a.currentTime / a.duration * seek.max; fill(seek); }
-  });
-  a.addEventListener('play', () => { pl.classList.add('on'); st.textContent = 'playing'; });
-  a.addEventListener('pause', () => { pl.classList.remove('on'); st.textContent = a.ended ? 'finished' : 'paused'; });
-  a.addEventListener('error', () => { st.textContent = 'error: assets/music.mp3 not found'; });
-}
-initPlayer(document.querySelector('.music .player'));
-
-(function(){
-  const ID = '1311342572836229203';
-  const API = 'https://api.lanyard.rest/v1/users/' + ID;
-  const root = document.querySelector('.music');
-  const list = root.querySelector('.acts');
-  const pres = root.querySelector('.pres'), player = root.querySelector('.player');
-  function show(p){ pres.hidden = !p; player.hidden = p; if (p){ const a = player.querySelector('audio'); if (a && !a.paused) a.pause(); } }
-  const live = root.querySelector('.pr-live');
-  const avImg = root.querySelector('.pr-av img');
-  const dot = root.querySelector('.pr-av i');
-  const nameEl = root.querySelector('.pr-name');
-  const KIND = {0:'Playing',1:'Streaming',2:'Listening to',3:'Watching',5:'Competing in'};
-
+(async function(){
+  const root = document.documentElement;
+  const $ = (q, r) => (r || document).querySelector(q);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const mm = ms => { ms = Math.max(0, ms); const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
-    return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 
-  function img(act, key){
-    const v = act.assets && act.assets[key];
-    if (!v) return null;
-    if (v.startsWith('mp:external/')) return 'https://media.discordapp.net/' + v.slice(3);
-    if (v.startsWith('mp:')) return 'https://media.discordapp.net/' + v.slice(3);
-    if (v.startsWith('spotify:')) return 'https://i.scdn.co/image/' + v.slice(8);
-    if (v.startsWith('youtube:')) return 'https://i.ytimg.com/vi/' + v.slice(8) + '/hqdefault.jpg';
-    if (/^\d+$/.test(v) && act.application_id) return 'https://cdn.discordapp.com/app-assets/' + act.application_id + '/' + v + '.png';
-    return null;
+  /* ---------- 1. Load settings.json ---------- */
+  let S;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch('settings.json', { cache: 'no-cache', signal: ctl.signal });
+    clearTimeout(to);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    S = await r.json();
+  } catch (err) {
+    console.error('settings.json failed to load:', err);
+    const d = el('div', 'fatal', "Couldn't load settings.json. Check it for typos (a missing comma or quote) and make sure the site is opened through a web server, not by double-clicking the file.");
+    document.body.replaceChildren(d);
+    root.classList.remove('loading');
+    return;
   }
+  const g = (path, d) => { let v = S; for (const k of path.split('.')){ if (v == null) break; v = v[k]; } return v == null ? d : v; };
+  const T = {
+    copied: g('texts.copied', 'Copied: {value}'),
+    copyFailed: g('texts.copyFailed', '{label}: {value}')
+  };
 
-  function card(act){
-    const c = el('div', 'act');
-    const cover = el('div', 'a-cover', act.type === 2 ? '♪' : '▶');
-    const big = img(act, 'large_image'), small = img(act, 'small_image');
-    if (big){ const i = el('img', 'big'); i.alt = ''; i.src = big; i.onerror = () => i.remove(); cover.appendChild(i); }
-    if (small){ const i = el('img', 'small'); i.alt = ''; i.src = small; i.onerror = () => i.remove(); cover.appendChild(i); }
-    c.appendChild(cover);
+  /* ---------- 2. Apply everything while the page is still hidden ---------- */
 
-    const body = el('div', 'a-body');
-    const kind = el('div', 'a-kind', KIND[act.type] || 'Playing');
-    if (act.type === 2){ const eq = el('span', 'peq'); eq.setAttribute('aria-hidden', 'true'); eq.append(el('i'), el('i'), el('i')); kind.appendChild(eq); }
-    body.appendChild(kind);
+  // Site / meta
+  document.documentElement.lang = g('site.language', 'en');
+  document.title = g('site.title', '');
+  $('meta[name=description]').content = g('site.description', '');
+  const emoji = g('site.favicon', '');
+  if (emoji) $('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + emoji + '</text></svg>');
 
-    // listening: details = song, state = artist. others: name = app, details/state = extra lines
-    if (act.type === 2){
-      body.appendChild(el('div', 'a-title', act.details || act.name));
-      body.appendChild(el('div', 'a-line dim', act.state || act.name));
-    } else {
-      body.appendChild(el('div', 'a-title', act.name));
-      if (act.details) body.appendChild(el('div', 'a-line', act.details));
-      if (act.state) body.appendChild(el('div', 'a-line dim x', act.state));
-    }
+  // Theme
+  const MAP = { background:'--bg', panel:'--panel', surface:'--surface', border:'--line', track:'--track', dots:'--dots', shadow:'--shadow', text:'--txt', textBright:'--strong', textDim:'--dim', accent:'--acc', accent2:'--acc2', online:'--ok' };
+  const colors = g('theme.colors', {});
+  for (const k in colors) if (MAP[k]) root.style.setProperty(MAP[k], colors[k]);
+  const font = g('theme.font', '');
+  if (font) root.style.setProperty('--mono', font + ",ui-monospace,Menlo,Consolas,monospace");
+  if (g('theme.maxWidth', '')) root.style.setProperty('--maxw', g('theme.maxWidth', ''));
+  $('meta[name=theme-color]').content = g('site.themeColor', '') || colors.background || '#0a0c11';
+  root.style.background = '';
+  try { colors.background ? localStorage.setItem('bgc', colors.background) : localStorage.removeItem('bgc'); } catch (_) {}
 
-    const ts = act.timestamps || {};
-    if (ts.start && ts.end){
-      const bar = el('div', 'a-bar'); bar.appendChild(el('b'));
-      const times = el('div', 'a-times dim'); times.append(el('span', 't-cur', '0:00'), el('span', 't-dur', mm(ts.end - ts.start)));
-      body.append(bar, times);
-      c.dataset.start = ts.start; c.dataset.end = ts.end;
-    } else if (ts.start){
-      const t = el('div', 'a-line dim t-el x', ''); body.appendChild(t);
-      c.dataset.start = ts.start;
-    }
-    c.appendChild(body);
-    return c;
-  }
+  // Right click
+  if (g('features.disableRightClick', false)) document.addEventListener('contextmenu', e => e.preventDefault());
 
-  function render(d){
-    const u = d.discord_user || {};
-    nameEl.textContent = u.display_name || u.global_name || u.username || 'discord';
-    if (u.avatar){ avImg.src = 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.' + (u.avatar.startsWith('a_') ? 'gif' : 'png') + '?size=64'; avImg.hidden = false; }
-    dot.className = d.discord_status && d.discord_status !== 'offline' ? d.discord_status : '';
-    live.textContent = d.discord_status || 'offline';
-    live.classList.toggle('off', !d.discord_status || d.discord_status === 'offline');
+  // Brand
+  const brand = $('.brand');
+  if (g('brand.show', true)){
+    brand.append(g('brand.text', ''));
+    const sep = el('b', null, g('brand.separator', ''));
+    brand.append(sep, g('brand.suffix', ''));
+  } else brand.remove();
 
-    const acts = (d.activities || []).filter(a => a.type !== 4).slice(0, 2);
-    list.className = 'acts ' + (acts.length === 2 ? 'two' : 'one');
-    list.replaceChildren();
-    if (!acts.length){ show(false); return; }
-    acts.forEach(a => list.appendChild(card(a)));
-    show(true);
-    tick();
-  }
+  // View counter (markup only; network starts after reveal)
+  const counterOn = g('features.viewCounter', true);
+  if (counterOn){
+    $('.views-l').textContent = g('counter.label', 'views');
+    $('.views').title = g('counter.tooltip', '');
+  } else $('.views').remove();
 
-  function tick(){
-    const now = Date.now();
-    list.querySelectorAll('.act[data-start]').forEach(c => {
-      const s = +c.dataset.start, e = +c.dataset.end;
-      if (e){
-        const el_ = Math.min(Math.max(now - s, 0), e - s);
-        c.querySelector('.t-cur').textContent = mm(el_);
-        c.querySelector('.a-bar b').style.width = (el_ / (e - s) * 100) + '%';
-      } else {
-        const t = c.querySelector('.t-el'); if (t) t.textContent = mm(now - s) + ' elapsed';
+  // Hero
+  $('.name-t').textContent = g('hero.name', '');
+  $('.lead').textContent = g('hero.tagline', '');
+  const ageEl = $('.age');
+  if (g('hero.age.show', true)){
+    let txt = g('hero.age.text', '');
+    const bd = g('hero.age.birthDate', '');
+    if (bd){
+      const d = new Date(bd);
+      if (!isNaN(d)){
+        const n = new Date();
+        let a = n.getFullYear() - d.getFullYear();
+        if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
+        txt = txt.replace('{age}', a);
       }
+    }
+    ageEl.textContent = txt;
+  } else ageEl.remove();
+  if (!g('features.santaHat', true)) $('.hat').remove();
+
+  // About
+  const about = $('.about');
+  if (g('features.showAbout', true)){
+    $('.lbl', about).textContent = g('about.label', '');
+    $('.hi', about).textContent = g('about.greeting', '');
+    g('about.paragraphs', []).forEach(p => about.appendChild(el('p', null, p)));
+  } else about.remove();
+
+  // Skills
+  const skills = $('.skills');
+  if (g('features.showSkills', true)){
+    $('.lbl', skills).textContent = g('skills.label', '');
+    const ul = $('.files');
+    g('skills.items', []).forEach(it => {
+      const li = el('li'), a = el('a', 'n', it.text);
+      a.href = it.url || '#';
+      if (it.newTab){ a.target = '_blank'; a.rel = 'noopener'; }
+      li.appendChild(a); ul.appendChild(li);
     });
+  } else skills.remove();
+  if (!about.isConnected || !skills.isConnected){
+    if (!about.isConnected && !skills.isConnected) $('.rows').remove();
+    else $('.rows').style.gridTemplateColumns = '1fr';
   }
 
-  let timer;
-  async function poll(){
-    try {
-      const r = await fetch(API, {cache:'no-store'});
-      const j = await r.json();
-      if (j.success) render(j.data); else throw 0;
-    } catch (_) {
-      show(false);
-    }
-  }
-  poll();
-  setInterval(poll, 10000);
-  setInterval(tick, 1000);
-
-  // Optional realtime: Lanyard websocket (falls back to polling above)
-  try {
-    const ws = new WebSocket('wss://api.lanyard.rest/socket');
-    ws.onmessage = ev => {
-      const m = JSON.parse(ev.data);
-      if (m.op === 1){
-        ws.send(JSON.stringify({op:2, d:{subscribe_to_id: ID}}));
-        clearInterval(timer);
-        timer = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({op:3})), m.d.heartbeat_interval);
-      } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE')) render(m.d);
+  // Contact
+  const find = $('.find');
+  if (g('features.showContact', true)){
+    $('.lbl', find).textContent = g('contact.label', '');
+    const ICON = {
+      tiktok: '<path d="M14 3v11.2a3.7 3.7 0 1 1-3.7-3.7"/><path d="M14 3c.3 2.7 2 4.5 5 4.8"/>',
+      instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6"/>',
+      github: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>',
+      discord: '<path d="M7.5 6.2c3-1.2 6-1.2 9 0 1.9 2.8 2.9 6 3 9.6-1.4 1.2-3 1.9-4.6 2.2l-1-1.8M7.5 6.2c-1.9 2.8-2.9 6-3 9.6 1.4 1.2 3 1.9 4.6 2.2l1-1.8"/><circle cx="9.4" cy="12.2" r="1.2"/><circle cx="14.6" cy="12.2" r="1.2"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/>',
+      youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/>',
+      website: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
+      link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>'
     };
-  } catch (_) {}
-})();
+    const box = $('.links');
+    g('contact.links', []).forEach(l => {
+      let n;
+      if (l.copy){
+        n = el('button', 'btn'); n.type = 'button';
+        n.dataset.copy = l.value || ''; n.dataset.label = l.label || '';
+        n.title = l.tooltip || '';
+      } else {
+        n = el('a', 'btn'); n.href = l.url || '#';
+        if (l.newTab){ n.target = '_blank'; n.rel = 'noopener'; }
+      }
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.innerHTML = ICON[l.icon] || ICON.link;
+      const sp = el('span'), sm = el('small', null, l.label || ''), b = el('b', null, l.value || '');
+      sp.append(sm, b);
+      n.append(svg, sp);
+      box.appendChild(n);
+    });
+  } else find.remove();
 
-/* Clicking the Discord button copies the name */
-document.addEventListener('click', e => {
-  const cp = e.target.closest('[data-copy]');
-  if (cp){
-    const t = cp.dataset.copy;
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
-      () => say('Discord name copied: ' + t), () => say('Discord: ' + t));
+  // Toast + copy buttons
+  const toast = $('#toast');
+  function say(m){
+    toast.textContent = m; toast.classList.add('on');
+    clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 2200);
   }
-});
-function say(m){
-  toast.textContent = m; toast.classList.add('on');
-  clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 2200);
-}
+  document.addEventListener('click', e => {
+    const cp = e.target.closest('[data-copy]');
+    if (!cp) return;
+    const o = { value: cp.dataset.copy, label: cp.dataset.label };
+    (navigator.clipboard ? navigator.clipboard.writeText(o.value) : Promise.reject()).then(
+      () => say(fill(T.copied, o)), () => say(fill(T.copyFailed, o)));
+  });
 
-/* WINTER: snow START (canvas, no libraries). To remove the snow, delete everything from here to "WINTER: snow END". */
-const snow = (() => {
-  const cv = document.createElement('canvas');
-  cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(cv);
-  const ctx = cv.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, flakes = [], t = 0, on = true, raf = 0;
-  const make = init => { const z = Math.random(); return { x: Math.random() * W, y: init ? Math.random() * H : -8, r: .8 + z * 2.4, v: .3 + z * 1.0, ph: Math.random() * 6.28, sw: .4 + Math.random() * .8, a: .35 + z * .55 }; };
-  function size(){
-    const d = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth; H = innerHeight;
-    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    const n = Math.round(Math.min(170, Math.max(45, W * H / 9000)));
-    while (flakes.length < n) flakes.push(make(true));
-    flakes.length = n;
-    if (still || !on) draw();
+  // Music player
+  const musicBox = $('.music'), player = $('.player');
+  const musicOn = g('features.musicPlayer', true);
+  if (musicOn) setupPlayer(player); else player.remove();
+
+  function setupPlayer(root){
+    const q = s => root.querySelector(s);
+    const a = q('audio'), pl = q('.pl'), seek = q('.seek'), vol = q('.vol'), st = q('.pl-state');
+    const tc = q('.t-cur'), td = q('.t-dur');
+    const TX = k => g('music.texts.' + k, '');
+    const file = g('music.file', '');
+    q('.pl-title').textContent = g('music.title', '');
+    q('.pl-file').textContent = g('music.subtitle', '') || file.split('/').pop();
+    st.textContent = TX('ready');
+    const cover = q('.cover img');
+    if (g('music.cover', '')){ cover.src = g('music.cover', ''); cover.alt = g('music.title', ''); } else cover.remove();
+    a.src = file;
+
+    const mm = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '-:--';
+    const paint = e => e.style.setProperty('--p', (e.value / e.max * 100) + '%');
+    let scrub = false;
+    const v0 = Math.min(100, Math.max(0, +g('music.defaultVolume', 80)));
+    vol.value = v0; a.volume = v0 / 100; paint(seek); paint(vol);
+
+    document.addEventListener('play', e => {
+      document.querySelectorAll('audio').forEach(x => { if (x !== e.target) x.pause(); });
+    }, true);
+
+    q('.b-play').addEventListener('click', () => { a.paused ? a.play().catch(() => {}) : a.pause(); });
+    q('.b-back').addEventListener('click', () => { a.currentTime = Math.max(0, a.currentTime - 10); });
+    q('.b-fwd').addEventListener('click', () => { if (a.duration) a.currentTime = Math.min(a.duration, a.currentTime + 10); });
+    const loop = q('.b-loop');
+    const setLoop = on => { a.loop = on; loop.classList.toggle('act', on); loop.setAttribute('aria-pressed', on); };
+    loop.addEventListener('click', () => setLoop(!a.loop));
+    if (g('music.startWithLoopOn', false)) setLoop(true);
+    const mute = q('.b-mute');
+    mute.addEventListener('click', () => { a.muted = !a.muted; mute.classList.toggle('muted', a.muted); });
+    vol.addEventListener('input', () => { a.volume = vol.value / 100; a.muted = false; mute.classList.remove('muted'); paint(vol); });
+
+    seek.addEventListener('pointerdown', () => { scrub = true; });
+    addEventListener('pointerup', () => { scrub = false; });
+    seek.addEventListener('input', () => {
+      paint(seek);
+      if (a.duration){ const t = seek.value / seek.max * a.duration; a.currentTime = t; tc.textContent = mm(t); }
+    });
+    a.addEventListener('loadedmetadata', () => { td.textContent = mm(a.duration); });
+    a.addEventListener('timeupdate', () => {
+      tc.textContent = mm(a.currentTime);
+      if (!scrub && a.duration){ seek.value = a.currentTime / a.duration * seek.max; paint(seek); }
+    });
+    a.addEventListener('play', () => { pl.classList.add('on'); st.textContent = TX('playing'); });
+    a.addEventListener('pause', () => { pl.classList.remove('on'); st.textContent = a.ended ? TX('finished') : TX('paused'); });
+    a.addEventListener('error', () => { st.textContent = TX('error'); });
   }
-  function draw(){
-    ctx.clearRect(0, 0, W, H);
-    if (!on) return;
-    for (const f of flakes){
-      ctx.fillStyle = 'rgba(235,243,255,' + f.a + ')';
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+
+  // Snow
+  if (g('features.snow', true)) startSnow();
+  function startSnow(){
+    const cv = document.createElement('canvas');
+    cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const minN = +g('snow.minFlakes', 45), maxN = +g('snow.maxFlakes', 170), dens = +g('snow.density', 9000);
+    const sizeM = +g('snow.sizeMultiplier', 1), speedM = +g('snow.speedMultiplier', 1);
+    const col = g('snow.color', '235, 243, 255');
+    let W, H, flakes = [], t = 0, raf = 0;
+    const make = init => { const z = Math.random(); return { x: Math.random() * W, y: init ? Math.random() * H : -8, r: (.8 + z * 2.4) * sizeM, v: (.3 + z * 1.0) * speedM, ph: Math.random() * 6.28, sw: .4 + Math.random() * .8, a: .35 + z * .55 }; };
+    function size(){
+      const d = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+      const n = Math.round(Math.min(maxN, Math.max(minN, W * H / dens)));
+      while (flakes.length < n) flakes.push(make(true));
+      flakes.length = n;
+      if (still) draw();
+    }
+    function draw(){
+      ctx.clearRect(0, 0, W, H);
+      for (const f of flakes){
+        ctx.fillStyle = 'rgba(' + col + ',' + f.a + ')';
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      }
+    }
+    function tick(){
+      t += .016;
+      for (const f of flakes){
+        f.y += f.v;
+        f.x += Math.sin(t * f.sw + f.ph) * .35 + .12;
+        if (f.y > H + 8) Object.assign(f, make(false), { x: Math.random() * W });
+        if (f.x > W + 8) f.x = -8;
+      }
+      draw();
+      raf = requestAnimationFrame(tick);
+    }
+    addEventListener('resize', size);
+    size();
+    if (!still) tick();
+  }
+
+  // Hide the right-hand box / collapse the hero grid if nothing will go in it
+  const discordOn = g('features.discordPresence', true);
+  if (!musicOn && !discordOn){
+    musicBox.remove();
+    $('.hero').style.gridTemplateColumns = '1fr';
+  } else if (!musicOn){
+    musicBox.hidden = true;
+  }
+
+  /* ---------- 3. Reveal (everything above is already in place) ---------- */
+  requestAnimationFrame(() => root.classList.remove('loading'));
+
+  /* ---------- 4. Live stuff, starts after reveal ---------- */
+  if (counterOn) startCounter();
+  if (discordOn) startDiscord();
+
+  function startCounter(){
+    const API = g('counter.apiUrl', ''), out = $('#view-count');
+    async function update(){
+      try { const r = await fetch(API); const d = await r.json(); out.textContent = d.views.toLocaleString(); }
+      catch { out.textContent = g('counter.errorText', '?'); }
+    }
+    (async () => {
+      if (g('counter.countVisits', true)) { try { await fetch(API, { method: 'POST' }); } catch (_) {} }
+      update();
+    })();
+    setInterval(update, Math.max(5, +g('counter.refreshSeconds', 30)) * 1000);
+  }
+
+  function startDiscord(){
+    const ID = g('discord.userId', '');
+    if (!ID) return;
+    const API = 'https://api.lanyard.rest/v1/users/' + ID;
+    const pres = $('.pres', musicBox);
+    const list = $('.acts', musicBox), live = $('.pr-live', musicBox), avImg = $('.pr-av img', musicBox), dot = $('.pr-av i', musicBox), nameEl = $('.pr-name', musicBox);
+    const D = k => g('discord.texts.' + k, '');
+    const KIND = g('discord.texts.activityKinds', {});
+    const maxActs = Math.max(1, Math.min(2, +g('discord.maxActivities', 2)));
+    nameEl.textContent = D('defaultName');
+    live.textContent = D('connecting');
+
+    function show(p){
+      pres.hidden = !p;
+      if (musicOn){ player.hidden = p; if (p){ const a = $('audio', player); if (a && !a.paused) a.pause(); } }
+      else musicBox.hidden = !p;
+    }
+    const mm = ms => { ms = Math.max(0, ms); const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+      return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
+
+    function img(act, key){
+      const v = act.assets && act.assets[key];
+      if (!v) return null;
+      if (v.startsWith('mp:')) return 'https://media.discordapp.net/' + v.slice(3);
+      if (v.startsWith('spotify:')) return 'https://i.scdn.co/image/' + v.slice(8);
+      if (v.startsWith('youtube:')) return 'https://i.ytimg.com/vi/' + v.slice(8) + '/hqdefault.jpg';
+      if (/^\d+$/.test(v) && act.application_id) return 'https://cdn.discordapp.com/app-assets/' + act.application_id + '/' + v + '.png';
+      return null;
+    }
+
+    function card(act){
+      const c = el('div', 'act');
+      const cover = el('div', 'a-cover', act.type === 2 ? '♪' : '▶');
+      const big = img(act, 'large_image'), small = img(act, 'small_image');
+      if (big){ const i = el('img', 'big'); i.alt = ''; i.src = big; i.onerror = () => i.remove(); cover.appendChild(i); }
+      if (small){ const i = el('img', 'small'); i.alt = ''; i.src = small; i.onerror = () => i.remove(); cover.appendChild(i); }
+      c.appendChild(cover);
+
+      const body = el('div', 'a-body');
+      const kind = el('div', 'a-kind', KIND[act.type] || KIND[0] || '');
+      if (act.type === 2){ const eq = el('span', 'peq'); eq.setAttribute('aria-hidden', 'true'); eq.append(el('i'), el('i'), el('i')); kind.appendChild(eq); }
+      body.appendChild(kind);
+
+      if (act.type === 2){
+        body.appendChild(el('div', 'a-title', act.details || act.name));
+        body.appendChild(el('div', 'a-line dim', act.state || act.name));
+      } else {
+        body.appendChild(el('div', 'a-title', act.name));
+        if (act.details) body.appendChild(el('div', 'a-line', act.details));
+        if (act.state) body.appendChild(el('div', 'a-line dim x', act.state));
+      }
+
+      const ts = act.timestamps || {};
+      if (ts.start && ts.end){
+        const bar = el('div', 'a-bar'); bar.appendChild(el('b'));
+        const times = el('div', 'a-times dim'); times.append(el('span', 't-cur', '0:00'), el('span', 't-dur', mm(ts.end - ts.start)));
+        body.append(bar, times);
+        c.dataset.start = ts.start; c.dataset.end = ts.end;
+      } else if (ts.start){
+        body.appendChild(el('div', 'a-line dim t-el x'));
+        c.dataset.start = ts.start;
+      }
+      c.appendChild(body);
+      return c;
+    }
+
+    function render(d){
+      const u = d.discord_user || {};
+      nameEl.textContent = u.display_name || u.global_name || u.username || D('defaultName');
+      if (u.avatar){ avImg.src = 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.' + (u.avatar.startsWith('a_') ? 'gif' : 'png') + '?size=64'; avImg.hidden = false; }
+      dot.className = d.discord_status && d.discord_status !== 'offline' ? d.discord_status : '';
+      live.textContent = d.discord_status || D('offline');
+      live.classList.toggle('off', !d.discord_status || d.discord_status === 'offline');
+
+      const acts = (d.activities || []).filter(a => a.type !== 4).slice(0, maxActs);
+      list.className = 'acts ' + (acts.length === 2 ? 'two' : 'one');
+      list.replaceChildren();
+      if (!acts.length){ show(false); return; }
+      acts.forEach(a => list.appendChild(card(a)));
+      show(true);
+      tick();
+    }
+
+    function tick(){
+      const now = Date.now();
+      list.querySelectorAll('.act[data-start]').forEach(c => {
+        const s = +c.dataset.start, e = +c.dataset.end;
+        if (e){
+          const cur = Math.min(Math.max(now - s, 0), e - s);
+          c.querySelector('.t-cur').textContent = mm(cur);
+          c.querySelector('.a-bar b').style.width = (cur / (e - s) * 100) + '%';
+        } else {
+          const t = c.querySelector('.t-el'); if (t) t.textContent = mm(now - s) + ' ' + D('elapsed');
+        }
+      });
+    }
+
+    async function poll(){
+      try {
+        const r = await fetch(API, { cache: 'no-store' });
+        const j = await r.json();
+        if (j.success) render(j.data); else throw 0;
+      } catch (_) { show(false); }
+    }
+    poll();
+    setInterval(poll, Math.max(3, +g('discord.pollSeconds', 10)) * 1000);
+    setInterval(tick, 1000);
+
+    if (g('discord.realtime', true)){
+      try {
+        let hb;
+        const ws = new WebSocket('wss://api.lanyard.rest/socket');
+        ws.onmessage = ev => {
+          const m = JSON.parse(ev.data);
+          if (m.op === 1){
+            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: ID } }));
+            clearInterval(hb);
+            hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ op: 3 })), m.d.heartbeat_interval);
+          } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE')) render(m.d);
+        };
+      } catch (_) {}
     }
   }
-  function tick(){
-    t += .016;
-    for (const f of flakes){
-      f.y += f.v;
-      f.x += Math.sin(t * f.sw + f.ph) * .35 + .12;
-      if (f.y > H + 8){ Object.assign(f, make(false), { x: Math.random() * W }); }
-      if (f.x > W + 8) f.x = -8;
-    }
-    draw();
-    raf = requestAnimationFrame(tick);
-  }
-  function set(v){
-    on = v; cancelAnimationFrame(raf);
-    cv.style.display = on ? '' : 'none';
-    if (on && !still) tick(); else draw();
-  }
-  addEventListener('resize', size);
-  size(); set(true);
-  return { toggle: () => { set(!on); return on; } };
 })();
-/* WINTER: snow END */
 </script>
-
-
-<script>
-const COUNTER_API =
-  "https://fanciful-sprite-df79ee.netlify.app/.netlify/functions/counter";
-
-async function updateViewCount() {
-  try {
-    const response = await fetch(COUNTER_API);
-    const data = await response.json();
-
-    document.getElementById("view-count").textContent =
-      data.views.toLocaleString();
-  } catch {
-    document.getElementById("view-count").textContent = "?";
-  }
-}
-
-async function countVisit() {
-  try {
-    await fetch(COUNTER_API, { method: "POST" });
-  } finally {
-    updateViewCount();
-  }
-}
-
-countVisit();
-setInterval(updateViewCount, 30000);
-</script>
-
 </body>
 </html>
