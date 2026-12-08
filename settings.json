@@ -5,8 +5,8 @@
     "language": "en",
     "title": "Maxvel",
     "description": "Maxvel, 15. Python, HTML and 3D printing.",
-    "_favicon_note": "assets/icon.png or emoji for example.",
-    "favicon": "assets/icon.png",
+    "_favicon_note": "Either an emoji like 👾 or a path to an image like assets/icon.png (.ico, .png, .svg, .jpg, .webp all work).",
+    "favicon": "👾",
     "themeColor": "",
     "_themeColor_note": "Browser bar colour on phones. Leave empty to use the background colour."
   },
@@ -92,7 +92,7 @@
   },
 
   "discord": {
-    "_note": "Live Discord status (via Lanyard). When something is playing/listening, it replaces the music player. Needs features.discordPresence = true.",
+    "_note": "Live Discord status (via Lanyard), shown next to the music player (under it on phones). Always visible, also when offline or idle. Needs features.discordPresence = true.",
     "userId": "1311342572836229203",
     "pollSeconds": 10,
     "realtime": true,
@@ -101,6 +101,9 @@
       "defaultName": "discord",
       "connecting": "connecting",
       "offline": "offline",
+      "idle": "Not doing anything right now",
+      "idleOffline": "Currently offline",
+      "unavailable": "Status unavailable",
       "activityKinds": {
         "0": "Playing",
         "1": "Streaming",

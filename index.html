@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Made by maxvel187 and my best friend claude 
+  Everything you'd want to change lives in settings.json.
+  This file only draws the page from that data. The page stays hidden
+  until settings.json is loaded, so nothing flickers.
 -->
 <html lang="en" class="loading">
 <head>
@@ -55,10 +57,9 @@ body{
 .lbl{font-size:14px;font-weight:400;color:var(--dim);margin-bottom:16px}
 .lbl::before{content:"~/";color:var(--acc)}
 
-.hero{
-  flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,470px);
-  gap:clamp(24px,6vw,96px);align-items:center;padding:clamp(24px,5vw,64px) 0;
-}
+.hero{padding:clamp(24px,5vw,64px) 0 clamp(20px,3vw,40px)}
+.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);padding-bottom:clamp(28px,4vw,56px)}
+.live.solo{grid-template-columns:minmax(0,1fr)}
 .name{
   position:relative; display:inline-block; margin-top:.4em;
   font-size:clamp(60px,12vw,176px); line-height:1; font-weight:800; letter-spacing:-.04em; color:var(--strong); cursor:default;
@@ -66,7 +67,7 @@ body{
 .lead{margin-top:22px;font-size:clamp(17px,1.7vw,26px);color:var(--txt);max-width:30ch;line-height:1.45}
 .age{margin-top:8px}
 
-.music{background:rgba(15,18,25,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);padding:22px}
+.music,.presence{background:rgba(15,18,25,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);padding:22px}
 
 .rows{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(28px,6vw,96px);border-top:1px solid var(--line);padding:32px 0}
 .about p{max-width:64ch}
@@ -80,14 +81,14 @@ body{
 .find{border-top:1px solid var(--line);padding:32px 0 8px}
 
 @media (max-width:900px){
-  .hero{grid-template-columns:1fr}
+  .live{grid-template-columns:1fr;padding-bottom:0}
   .rows{grid-template-columns:1fr}
   /* Small screens: intro, about, music player, skills, contact */
   .page{gap:28px}
   .hero,.rows{display:contents}
   .intro{order:1;padding-top:clamp(16px,4vw,40px)}
   .about{order:2;border-top:1px solid var(--line);padding-top:32px}
-  .music{order:3}
+  .live{order:3}
   .skills{order:4;border-top:1px solid var(--line);padding-top:32px}
   .find{order:5}
 }
@@ -221,15 +222,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <p class="lead"></p>
       <p class="dim age"></p>
     </div>
-    <div class="music" aria-label="Music / Discord activity">
-      <div class="pres" hidden aria-live="polite">
-        <div class="pr-head">
-          <div class="pr-av"><img alt="" hidden><i></i></div>
-          <span class="pr-name"></span>
-          <span class="pr-live dim off"></span>
-        </div>
-        <div class="acts one"></div>
-      </div>
+  </section>
+
+  <section class="live">
+    <div class="music" aria-label="Music player">
       <div class="player">
         <div class="pl">
         <div class="cover"><span>♪</span><img alt="" onerror="this.remove()"></div>
@@ -257,6 +253,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <audio preload="metadata"></audio>
       </div>
       </div>
+    </div>
+    <div class="presence" aria-label="Discord activity" aria-live="polite">
+      <div class="pr-head">
+        <div class="pr-av"><img alt="" hidden><i></i></div>
+        <span class="pr-name"></span>
+        <span class="pr-live dim off"></span>
+      </div>
+      <div class="acts one"><div class="pr-idle">…</div></div>
     </div>
   </section>
 
@@ -444,9 +448,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   });
 
   // Music player
-  const musicBox = $('.music'), player = $('.player');
+  const liveSec = $('.live'), musicBox = $('.music'), presBox = $('.presence');
   const musicOn = g('features.musicPlayer', true);
-  if (musicOn) setupPlayer(player); else player.remove();
+  const discordOn = g('features.discordPresence', true);
+  if (musicOn) setupPlayer($('.player')); else musicBox.remove();
+  if (!discordOn) presBox.remove();
+  if (!musicOn && !discordOn) liveSec.remove();
+  else if (!musicOn || !discordOn) liveSec.classList.add('solo');
 
   function setupPlayer(root){
     const q = s => root.querySelector(s);
@@ -543,15 +551,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     if (!still) tick();
   }
 
-  // Hide the right-hand box / collapse the hero grid if nothing will go in it
-  const discordOn = g('features.discordPresence', true);
-  if (!musicOn && !discordOn){
-    musicBox.remove();
-    $('.hero').style.gridTemplateColumns = '1fr';
-  } else if (!musicOn){
-    musicBox.hidden = true;
-  }
-
   /* ---------- 3. Reveal (everything above is already in place) ---------- */
   requestAnimationFrame(() => root.classList.remove('loading'));
 
@@ -574,21 +573,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
   function startDiscord(){
     const ID = g('discord.userId', '');
-    if (!ID) return;
-    const API = 'https://api.lanyard.rest/v1/users/' + ID;
-    const pres = $('.pres', musicBox);
-    const list = $('.acts', musicBox), live = $('.pr-live', musicBox), avImg = $('.pr-av img', musicBox), dot = $('.pr-av i', musicBox), nameEl = $('.pr-name', musicBox);
+    const list = $('.acts', presBox), live = $('.pr-live', presBox), avImg = $('.pr-av img', presBox), dot = $('.pr-av i', presBox), nameEl = $('.pr-name', presBox);
     const D = k => g('discord.texts.' + k, '');
     const KIND = g('discord.texts.activityKinds', {});
     const maxActs = Math.max(1, Math.min(2, +g('discord.maxActivities', 2)));
     nameEl.textContent = D('defaultName');
     live.textContent = D('connecting');
-
-    function show(p){
-      pres.hidden = !p;
-      if (musicOn){ player.hidden = p; if (p){ const a = $('audio', player); if (a && !a.paused) a.pause(); } }
-      else musicBox.hidden = !p;
-    }
+    const idle = txt => { list.className = 'acts one'; list.replaceChildren(el('div', 'pr-idle', txt)); };
+    if (!ID){ live.textContent = D('unavailable'); idle(D('unavailable')); return; }
+    const API = 'https://api.lanyard.rest/v1/users/' + ID;
     const mm = ms => { ms = Math.max(0, ms); const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
       return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
 
@@ -649,9 +642,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       const acts = (d.activities || []).filter(a => a.type !== 4).slice(0, maxActs);
       list.className = 'acts ' + (acts.length === 2 ? 'two' : 'one');
       list.replaceChildren();
-      if (!acts.length){ show(false); return; }
+      if (!acts.length){
+        idle(!d.discord_status || d.discord_status === 'offline' ? D('idleOffline') : D('idle'));
+        return;
+      }
       acts.forEach(a => list.appendChild(card(a)));
-      show(true);
       tick();
     }
 
@@ -674,7 +669,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         const r = await fetch(API, { cache: 'no-store' });
         const j = await r.json();
         if (j.success) render(j.data); else throw 0;
-      } catch (_) { show(false); }
+      } catch (_) { live.textContent = D('unavailable'); live.classList.add('off'); idle(D('unavailable')); }
     }
     poll();
     setInterval(poll, Math.max(3, +g('discord.pollSeconds', 10)) * 1000);
