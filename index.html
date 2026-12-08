@@ -316,7 +316,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   document.title = g('site.title', '');
   $('meta[name=description]').content = g('site.description', '');
   const emoji = g('site.favicon', '');
-  if (emoji) $('link[rel=icon]').href = 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + emoji + '</text></svg>');
+  if (emoji){
+    const icon = $('link[rel=icon]');
+    if (/\.(ico|png|jpe?g|gif|svg|webp)(\?.*)?$/i.test(emoji)) icon.href = emoji;
+    else icon.href = 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>" + emoji + '</text></svg>');
+  }
 
   // Theme
   const MAP = { background:'--bg', panel:'--panel', surface:'--surface', border:'--line', track:'--track', dots:'--dots', shadow:'--shadow', text:'--txt', textBright:'--strong', textDim:'--dim', accent:'--acc', accent2:'--acc2', online:'--ok' };

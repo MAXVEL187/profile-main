@@ -5,6 +5,7 @@
     "language": "en",
     "title": "Maxvel",
     "description": "Maxvel, 15. Python, HTML and 3D printing.",
+    "_favicon_note": "assets/icon.png",
     "favicon": "👾",
     "themeColor": "",
     "_themeColor_note": "Browser bar colour on phones. Leave empty to use the background colour."
