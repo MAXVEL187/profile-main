@@ -570,10 +570,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       catch { out.textContent = g('counter.errorText', '?'); }
     }
     (async () => {
-      if (g('counter.countVisits', true)) { try { await fetch(API, { method: 'POST' }); } catch (_) {} }
-      update();
+      // Only count a visitor once: remember it in localStorage after a successful POST
+      const KEY = 'viewCounted';
+      let counted = false;
+      try { counted = !!localStorage.getItem(KEY); } catch (_) {}
+      if (g('counter.countVisits', true) && !counted) {
+        try {
+          const r = await fetch(API, { method: 'POST' });
+          if (r.ok) { try { localStorage.setItem(KEY, '1'); } catch (_) {} }
+        } catch (_) {}
+      }
+      update(); // once per page load, no polling
     })();
-    setInterval(update, Math.max(5, +g('counter.refreshSeconds', 30)) * 1000);
   }
 
   function startDiscord(){
