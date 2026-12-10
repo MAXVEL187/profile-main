@@ -30,9 +30,13 @@
     "username": "MAXVEL187",
     "label": "contributions",
     "summary": "{count} contributions in the last year",
-    "contributionWord": "contributions",
-    "less": "less",
-    "more": "more",
+    "tipNone": "No contributions on {date}.",
+    "tipOne": "1 contribution on {date}.",
+    "tipMany": "{count} contributions on {date}.",
+    "linkText": "github.com/{user}",
+    "less": "Less",
+    "more": "More",
+    "weekdays": ["Mon","Wed","Fri"],
     "errorText": "Contributions unavailable right now.",
     "months": ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
   },
@@ -89,6 +93,7 @@
 
   "music": {
     "_note": "Needs features.musicPlayer = true. Files go in the assets folder.",
+    "label": "music",
     "title": "Metamorphosis - emi",
     "file": "assets/music.mp3",
     "cover": "assets/music.png",
@@ -106,6 +111,7 @@
 
   "discord": {
     "_note": "Live Discord status (via Lanyard), shown next to the music player (under it on phones). Always visible, also when offline or idle. Needs features.discordPresence = true.",
+    "label": "activity",
     "userId": "1311342572836229203",
     "pollSeconds": 10,
     "realtime": true,
