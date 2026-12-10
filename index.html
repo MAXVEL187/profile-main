@@ -347,7 +347,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     S = await r.json();
   } catch (err) {
     console.error('settings.json failed to load:', err);
-    const d = el('div', 'fatal', "Couldn't load settings.json. Check it for typos (a missing comma or quote) and make sure the site is opened through a web server, not by double-clicking the file.");
+    const d = el('div', 'fatal', "fatal error: settings failed to load. Please check the console for details.");
     document.body.replaceChildren(d);
     root.classList.remove('loading');
     return;
