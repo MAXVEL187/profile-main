@@ -21,7 +21,20 @@
     "disableRightClick": true,
     "showAbout": true,
     "showSkills": true,
-    "showContact": true
+    "showContact": true,
+    "githubGraph": true
+  },
+
+  "github": {
+    "_note": "Contributions graph at the very bottom. Needs features.githubGraph = true.",
+    "username": "MAXVEL187",
+    "label": "contributions",
+    "summary": "{count} contributions in the last year",
+    "contributionWord": "contributions",
+    "less": "less",
+    "more": "more",
+    "errorText": "Contributions unavailable right now.",
+    "months": ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
   },
 
   "brand": {
@@ -37,9 +50,9 @@
     "tagline": "Coding, 3D printing, CAD and drones.",
     "age": {
       "show": true,
-      "text": "16 y/o",
+      "text": "{age} y/o",
       "_birthDate_note": "Optional: put a date like 2010-05-23 here and write \"{age} y/o\" as the text above. The age then updates by itself every birthday.",
-      "birthDate": ""
+      "birthDate": "2011-01-01"
     }
   },
 

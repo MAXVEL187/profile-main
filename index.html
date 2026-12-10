@@ -62,7 +62,7 @@ body{
 .lbl::before{content:"~/";color:var(--acc)}
 
 .hero{padding:clamp(24px,5vw,64px) 0 clamp(20px,3vw,40px)}
-.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);padding-bottom:clamp(28px,4vw,56px)}
+.live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);padding:32px 0 clamp(28px,4vw,56px);border-top:1px solid var(--line)}
 .live.solo{grid-template-columns:minmax(0,1fr)}
 .name{
   position:relative; display:inline-block; margin-top:.4em;
@@ -83,19 +83,38 @@ body{
 .files a:hover{text-decoration:underline;text-underline-offset:4px}
 .files li::before{content:"› ";color:var(--dim)}
 
-.find{border-top:1px solid var(--line);padding:32px 0 8px}
+.find{border-top:1px solid var(--line);padding:32px 0 32px}
+
+/* GitHub contributions */
+.gh{border-top:1px solid var(--line);padding:32px 0 clamp(16px,3vw,32px)}
+.gh-sum{font-size:13px;margin:-6px 0 14px}
+.gh-scroll{overflow-x:auto;overflow-y:hidden;padding:14px 4px 8px;background:rgba(15,18,25,.55);border:1px solid var(--line);border-radius:8px;box-shadow:6px 6px 0 var(--shadow);scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
+.gh-grid{--cs:12px;--gap:3px;display:grid;grid-template-rows:16px repeat(7,var(--cs));grid-auto-columns:minmax(var(--cs),1fr);gap:var(--gap);min-width:max-content;padding:0 10px}
+.gh-grid span{font-size:11px;line-height:16px;color:var(--dim);white-space:nowrap;overflow:visible}
+.gh-grid b{display:block;width:100%;height:var(--cs);min-width:var(--cs);border-radius:2px;background:var(--track);cursor:pointer}
+.gh b.l1,.gh-legend .l1{background:color-mix(in srgb,var(--acc2) 28%,var(--track))}
+.gh b.l2,.gh-legend .l2{background:color-mix(in srgb,var(--acc2) 52%,var(--track))}
+.gh b.l3,.gh-legend .l3{background:color-mix(in srgb,var(--acc) 78%,var(--track))}
+.gh b.l4,.gh-legend .l4{background:var(--acc)}
+.gh-grid b:hover{outline:1px solid var(--strong);outline-offset:1px}
+.gh-legend{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:11px;margin-top:10px}
+.gh-legend i{width:12px;height:12px;border-radius:2px;background:var(--track);display:block}
+.gh-legend span{margin:0 4px}
+.gh-msg{font-size:13px;padding:6px 10px}
+@media (max-width:600px){.gh-grid{--cs:11px;--gap:3px}.gh-grid span{font-size:10px}}
 
 @media (max-width:900px){
   .live{grid-template-columns:1fr;padding-bottom:0}
   .rows{grid-template-columns:1fr}
-  /* Small screens: intro, about, music player, skills, contact */
+  /* Small screens: intro, about, skills, contact, music + discord, github */
   .page{gap:28px}
   .hero,.rows{display:contents}
   .intro{order:1;padding-top:clamp(16px,4vw,40px)}
   .about{order:2;border-top:1px solid var(--line);padding-top:32px}
-  .live{order:3}
-  .skills{order:4;border-top:1px solid var(--line);padding-top:32px}
-  .find{order:5}
+  .skills{order:3;border-top:1px solid var(--line);padding-top:32px}
+  .find{order:4}
+  .live{order:5}
+  .gh{order:6}
 }
 @media (min-width:1500px){ body{font-size:18px} }
 
@@ -229,6 +248,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     </div>
   </section>
 
+  <section class="find">
+    <h2 class="lbl"></h2>
+    <div class="links"></div>
+  </section>
+
   <section class="live">
     <div class="music" aria-label="Music player">
       <div class="player">
@@ -280,9 +304,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     </div>
   </section>
 
-  <section class="find">
+  <section class="gh">
     <h2 class="lbl"></h2>
-    <div class="links"></div>
+    <div class="gh-sum dim"></div>
+    <div class="gh-scroll"><div class="gh-grid" role="img"></div></div>
+    <div class="gh-legend dim"><span class="gh-less"></span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span class="gh-more"></span></div>
   </section>
 
 </main>
@@ -511,6 +537,54 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     a.addEventListener('error', () => { st.textContent = TX('error'); });
   }
 
+  // GitHub contributions
+  const ghOn = g('features.githubGraph', true) && g('github.username', '');
+  if (!ghOn) $('.gh').remove();
+  else $('.gh .lbl').textContent = g('github.label', 'contributions');
+  $('.gh-less') && ($('.gh-less').textContent = g('github.less', 'less'));
+  $('.gh-more') && ($('.gh-more').textContent = g('github.more', 'more'));
+
+  async function startGithub(){
+    const box = $('.gh'), grid = $('.gh-grid'), sum = $('.gh-sum'), sc = $('.gh-scroll');
+    const user = g('github.username', '');
+    try {
+      const r = await fetch('https://github-contributions-api.jogruber.de/v4/' + encodeURIComponent(user) + '?y=last');
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      const list = d.contributions || [];
+      if (!list.length) throw 0;
+      const total = list.reduce((s, c) => s + c.count, 0);
+      sum.textContent = fill(g('github.summary', '{count} contributions in the last year'), { count: total.toLocaleString(), user });
+      const MON = g('github.months', ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']);
+      const word = g('github.contributionWord', 'contributions');
+      let w = 0, lastM = -1, lastW = -10;
+      list.forEach((c, i) => {
+        const dt = new Date(c.date + 'T00:00:00'), day = dt.getDay();
+        if (i > 0 && day === 0) w++;
+        if (day === 0 || i === 0){
+          const m = dt.getMonth();
+          if (m !== lastM && w - lastW >= 3){
+            const s = el('span', null, MON[m]);
+            s.style.gridRow = 1; s.style.gridColumn = w + 1;
+            grid.appendChild(s); lastW = w;
+          }
+          lastM = m;
+        }
+        const b = el('b', 'l' + c.level);
+        b.style.gridRow = day + 2; b.style.gridColumn = w + 1;
+        b.title = c.count + ' ' + word + ' · ' + c.date;
+        b.dataset.tip = b.title;
+        grid.appendChild(b);
+      });
+      grid.setAttribute('aria-label', sum.textContent);
+      grid.addEventListener('click', e => { const b = e.target.closest('b[data-tip]'); if (b) say(b.dataset.tip); });
+      requestAnimationFrame(() => { sc.scrollLeft = sc.scrollWidth; });
+    } catch (_) {
+      $('.gh-scroll').remove(); $('.gh-legend').remove();
+      sum.textContent = g('github.errorText', 'Contributions unavailable right now.');
+    }
+  }
+
   // Snow
   if (g('features.snow', true)) startSnow();
   function startSnow(){
@@ -562,6 +636,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   /* ---------- 4. Live stuff, starts after reveal ---------- */
   if (counterOn) startCounter();
   if (discordOn) startDiscord();
+  if (ghOn) startGithub();
 
   function startCounter(){
     const API = g('counter.apiUrl', ''), out = $('#view-count');
