@@ -33,12 +33,12 @@
     "tipNone": "No contributions on {date}.",
     "tipOne": "1 contribution on {date}.",
     "tipMany": "{count} contributions on {date}.",
-    "linkText": "github.com/{user}",
+    "linkText": "Github-{user}",
     "less": "Less",
     "more": "More",
-    "weekdays": ["Mon","Wed","Fri"],
+    "weekdays": ["Mon", "Wed", "Fri"],
     "errorText": "Contributions unavailable right now.",
-    "months": ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   },
 
   "brand": {
@@ -63,10 +63,7 @@
   "about": {
     "label": "about",
     "greeting": "Hey, I'm Maxvel.",
-    "paragraphs": [
-      "In my free time, I'm into coding, 3D printing and CAD design. I enjoy building things, experimenting with technology and turning ideas into real-world projects. Whether it's writing a script, designing a 3D model or bringing something to life with my 3D printer, I love creating things myself.",
-      "I fly drones and mainly use them to photograph landscapes."
-    ]
+    "paragraphs": ["In my free time, I'm into coding, 3D printing and CAD design. I enjoy building things, experimenting with technology and turning ideas into real-world projects. Whether it's writing a script, designing a 3D model or bringing something to life with my 3D printer, I love creating things myself.", "I fly drones and mainly use them to photograph landscapes."]
   },
 
   "skills": {
@@ -83,11 +80,11 @@
     "_icons_note": "icon can be: tiktok, instagram, github, discord, mail, youtube, website, link",
     "_copy_note": "\"copy\": true makes the button copy the value to the clipboard instead of opening a link.",
     "links": [
-      { "icon": "tiktok",    "label": "tiktok",    "value": "@maxvel187",         "url": "https://www.tiktok.com/@maxvel187",    "newTab": true },
-      { "icon": "instagram", "label": "instagram", "value": "@maxvel187_",        "url": "https://www.instagram.com/maxvel187_", "newTab": true },
-      { "icon": "github",    "label": "github",    "value": "MAXVEL187",          "url": "https://github.com/MAXVEL187",         "newTab": true },
-      { "icon": "discord",   "label": "discord",   "value": "qwet.x",             "copy": true, "tooltip": "Click to copy" },
-      { "icon": "mail",      "label": "mail",      "value": "contact@maxvel.top", "url": "mailto:contact@maxvel.top" }
+      { "icon": "tiktok", "label": "tiktok", "value": "@maxvel187", "url": "https://www.tiktok.com/@maxvel187", "newTab": true },
+      { "icon": "instagram", "label": "instagram", "value": "@maxvel187_", "url": "https://www.instagram.com/maxvel187_", "newTab": true },
+      { "icon": "github", "label": "github", "value": "MAXVEL187", "url": "https://github.com/MAXVEL187", "newTab": true },
+      { "icon": "discord", "label": "discord", "value": "qwet.x", "copy": true, "tooltip": "Click to copy" },
+      { "icon": "mail", "label": "mail", "value": "contact@maxvel.top", "url": "mailto:contact@maxvel.top" }
     ]
   },
 
