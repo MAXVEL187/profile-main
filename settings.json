@@ -53,7 +53,7 @@
     "name": "Maxvel",
     "tagline": "Coding, 3D printing, CAD and drones.",
     "age": {
-      "show": true,
+      "show": false,
       "text": "{age} y/o",
       "_birthDate_note": "Optional: put a date like 2010-05-23 here and write \"{age} y/o\" as the text above. The age then updates by itself every birthday.",
       "birthDate": "2011-01-01"
