@@ -237,6 +237,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .fatal{max-width:60ch;margin:12vh auto;padding:0 20px;color:var(--txt);font:16px/1.6 var(--mono)}
+.files a{display:inline-block;transition:transform .18s ease}
+.files li::before{display:inline-block;transition:transform .18s ease,color .18s}
+.files li:hover::before{color:var(--acc2);transform:translateX(6px)}
+.files li:hover a{transform:translateX(6px)}
 </style>
 <noscript><style>html.loading body{visibility:visible}</style></noscript>
 </head>
@@ -330,7 +334,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 </main>
 <div id="toast" role="status"></div>
 
-<script src="assets/fx.js?v=3"></script>
+<script src="assets/fx.js?v=4"></script>
 <script>
 (async function(){
   const root = document.documentElement;

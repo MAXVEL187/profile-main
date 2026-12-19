@@ -34,6 +34,8 @@
     "grain": true,
     "progress": true,
     "pageFade": true,
+    "_tabTitle_note": "Text shown in the browser tab while the visitor is on another tab. Leave empty to turn off.",
+    "tabTitle": "come back :)",
     "_speed_note": "Typing speed: milliseconds per letter. Smaller = faster.",
     "speed": 34
   },

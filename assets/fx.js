@@ -3,7 +3,7 @@
   'use strict';
   var d = document, root = d.documentElement;
   var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var cfg = { typewriter: true, scramble: true, reveal: true, spotlight: true, grain: true, progress: true, pageFade: true, speed: 34 };
+  var cfg = { typewriter: true, scramble: true, reveal: true, spotlight: true, grain: true, progress: true, pageFade: true, speed: 34, tabTitle: 'come back :)' };
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   scrollTo(0, 0);
   var FX = { cfg: cfg, calm: calm };
@@ -140,6 +140,11 @@
       addEventListener('pageshow', function () { root.classList.remove('fx-leave'); });
     }
   }
+  var origTitle = null;
+  d.addEventListener('visibilitychange', function () {
+    if (d.hidden) { if (cfg.tabTitle) { origTitle = d.title; d.title = cfg.tabTitle; } }
+    else if (origTitle !== null) { d.title = origTitle; origTitle = null; }
+  });
   FX.init = function (c) {
     if (c) for (var k in c) if (k[0] !== '_') cfg[k] = c[k];
     if (d.body) init(); else d.addEventListener('DOMContentLoaded', init);

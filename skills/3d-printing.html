@@ -81,7 +81,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offse
 #lb .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script src="/assets/fx.js?v=3"></script>
+<script src="/assets/fx.js?v=4"></script>
 </head>
 <script>
 document.addEventListener('contextmenu', function(e) {
@@ -240,6 +240,13 @@ FX.load('/settings.json').then(function(){
   if(FX.calm) return;
   FX.type(l,lt,{speed:45});
 });
+</script>
+<script>
+document.addEventListener('keydown',function(e){
+  var lb=document.getElementById('lb');
+  if(lb && lb.classList.contains('on')) return;
+  if(e.key==='Escape' || e.key==='ArrowLeft'){ var b=document.querySelector('.top .btn'); if(b) b.click(); }
+},true);
 </script>
 </body>
 </html>
