@@ -9,7 +9,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>&nbsp;</title>
-<meta name="description" content="">
+<meta name="description" content="Maxvel's Bio. Coding, 3D printing, CAD and drones.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Maxvel">
+<meta property="og:title" content="Maxvel">
+<meta property="og:description" content="Coding, 3D printing, CAD and drones.">
+<meta property="og:url" content="https://maxvel.top/">
+<meta property="og:image" content="https://maxvel.top/assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Maxvel">
+<meta name="twitter:description" content="Coding, 3D printing, CAD and drones.">
+<meta name="twitter:image" content="https://maxvel.top/assets/preview.png">
 <meta name="theme-color" content="#0a0c11">
 <link rel="icon" href="data:,">
 <script>try{var __b=localStorage.getItem('bgc');if(__b)document.documentElement.style.background=__b}catch(e){}</script>
@@ -241,6 +253,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .files li::before{display:inline-block;transition:transform .18s ease,color .18s}
 .files li:hover::before{color:var(--acc2);transform:translateX(6px)}
 .files li:hover a{transform:translateX(6px)}
+.top-r{display:flex;align-items:center;gap:10px}
+.clock{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;font-size:14px;line-height:1.2;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:3px 3px 0 var(--shadow);cursor:default}
+.clock svg{width:18px;height:18px;flex:none;stroke:var(--acc2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clock-t{color:var(--strong);font-weight:700;font-variant-numeric:tabular-nums}
+.clock-l{color:var(--dim);font-size:12px}
+@media (max-width:520px){.clock-l{display:none}}
+.eq.viz i{animation:none!important;transform:scaleY(.12);transition:transform .06s linear}
 </style>
 <noscript><style>html.loading body{visibility:visible}</style></noscript>
 </head>
@@ -248,10 +267,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <header class="top">
   <div class="brand ps"></div>
+  <div class="top-r">
+  <div class="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="clock-l"></span><b class="clock-t">--:--</b></div>
   <div class="views" aria-live="polite">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
     <span class="views-n" id="view-count">…</span>
     <span class="views-l"></span>
+  </div>
   </div>
 </header>
 
@@ -407,6 +429,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     $('.views').title = g('counter.tooltip', '');
   } else $('.views').remove();
 
+  // Clock
+  const clockEl = $('.clock');
+  if (g('features.clock', true)){
+    $('.clock-l').textContent = g('clock.label', 'local time');
+    clockEl.title = g('clock.tooltip', '');
+    let cf = null;
+    try { cf = new Intl.DateTimeFormat('en-GB', { timeZone: g('clock.timeZone', 'Europe/Berlin'), hour: '2-digit', minute: '2-digit', second: g('clock.showSeconds', false) ? '2-digit' : undefined, hour12: !!g('clock.hour12', false) }); cf.format(); } catch (_) { cf = null; }
+    if (!cf) clockEl.remove();
+    else { const out = $('.clock-t'); const upd = () => { const v = cf.format(new Date()); if (out.textContent !== v) out.textContent = v; }; upd(); setInterval(upd, 1000); }
+  } else clockEl.remove();
+
   // Hero
   $('.name-t').textContent = g('hero.name', '');
   $('.lead').textContent = g('hero.tagline', '');
@@ -425,7 +458,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     }
     ageEl.textContent = txt;
   } else ageEl.remove();
-  if (!g('features.santaHat', true)) $('.hat').remove();
 
   // About
   const about = $('.about');
@@ -527,6 +559,35 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     const cover = q('.cover img');
     if (g('music.cover', '')){ cover.src = g('music.cover', ''); cover.alt = g('music.title', ''); } else cover.remove();
     a.src = file;
+    if (g('music.visualizer.enabled', true) && !FX.calm && location.protocol !== 'file:'){
+      const AC = window.AudioContext || window.webkitAudioContext, eqBox = q('.eq');
+      if (AC){
+        const nb = Math.max(3, Math.min(32, +g('music.visualizer.bars', 10))), bars = [];
+        eqBox.classList.add('viz'); eqBox.replaceChildren();
+        for (let i = 0; i < nb; i++){ const b = document.createElement('i'); eqBox.appendChild(b); bars.push(b); }
+        let ac, an, data, raf = 0;
+        const loop = () => {
+          an.getByteFrequencyData(data);
+          const use = Math.floor(data.length * .6);
+          for (let b = 0; b < nb; b++){
+            const s0 = Math.floor(b * use / nb), e0 = Math.max(s0 + 1, Math.floor((b + 1) * use / nb));
+            let sum = 0; for (let k = s0; k < e0; k++) sum += data[k];
+            bars[b].style.transform = 'scaleY(' + Math.max(.12, Math.pow(sum / (e0 - s0) / 255, 1.2)) + ')';
+          }
+          raf = requestAnimationFrame(loop);
+        };
+        const rest = () => { cancelAnimationFrame(raf); bars.forEach(b => { b.style.transform = ''; }); };
+        a.addEventListener('play', () => {
+          if (!ac){
+            try { ac = new AC(); const src = ac.createMediaElementSource(a); an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .8; src.connect(an); an.connect(ac.destination); data = new Uint8Array(an.frequencyBinCount); }
+            catch (_) { eqBox.classList.remove('viz'); return; }
+          }
+          if (ac.state === 'suspended') ac.resume();
+          cancelAnimationFrame(raf); loop();
+        });
+        a.addEventListener('pause', rest); a.addEventListener('ended', rest);
+      }
+    }
 
     const mm = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '-:--';
     const paint = e => e.style.setProperty('--p', (e.value / e.max * 100) + '%');
@@ -647,50 +708,99 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     }
   }
 
-  // Snow
-  if (g('features.snow', true)) startSnow();
-  function startSnow(){
-    const cv = document.createElement('canvas');
-    cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cv);
-    const ctx = cv.getContext('2d');
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minN = +g('snow.minFlakes', 45), maxN = +g('snow.maxFlakes', 170), dens = +g('snow.density', 9000);
-    const sizeM = +g('snow.sizeMultiplier', 1), speedM = +g('snow.speedMultiplier', 1);
-    const col = g('snow.color', '235, 243, 255');
-    let W, H, flakes = [], t = 0, raf = 0;
-    const make = init => { const z = Math.random(); return { x: Math.random() * W, y: init ? Math.random() * H : -8, r: (.8 + z * 2.4) * sizeM, v: (.3 + z * 1.0) * speedM, ph: Math.random() * 6.28, sw: .4 + Math.random() * .8, a: .35 + z * .55 }; };
-    function size(){
-      const d = Math.min(devicePixelRatio || 1, 2);
-      W = innerWidth; H = innerHeight;
-      cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.round(Math.min(maxN, Math.max(minN, W * H / dens)));
-      while (flakes.length < n) flakes.push(make(true));
-      flakes.length = n;
-      if (still) draw();
-    }
-    function draw(){
-      ctx.clearRect(0, 0, W, H);
-      for (const f of flakes){
-        ctx.fillStyle = 'rgba(' + col + ',' + f.a + ')';
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-      }
-    }
-    function tick(){
-      t += .016;
-      for (const f of flakes){
-        f.y += f.v;
-        f.x += Math.sin(t * f.sw + f.ph) * .35 + .12;
-        if (f.y > H + 8) Object.assign(f, make(false), { x: Math.random() * W });
-        if (f.x > W + 8) f.x = -8;
-      }
-      draw();
-      raf = requestAnimationFrame(tick);
-    }
-    addEventListener('resize', size);
-    size();
-    if (!still) tick();
+  // Seasonal particles + hat. Automatic by date. Test in the console: season.set('autumn')
+  const hatEl = $('.hat');
+  const SEA = { winter: { kind: 'dot', f: 1 }, spring: { kind: 'petal', f: .55 }, summer: { kind: 'fly', f: .4 }, autumn: { kind: 'leaf', f: .45 } };
+  const LEAF = ['201,98,36', '230,140,40', '170,60,30', '205,165,55'];
+  const qs = new URLSearchParams(location.search);
+  let simDate = qs.get('date'), forceSeason = qs.get('season'), forceHat = qs.get('hat');
+  const today = () => { const d = simDate ? new Date(simDate + 'T12:00:00') : new Date(); return isNaN(d) ? new Date() : d; };
+  const seasonNow = () => {
+    const m = forceSeason || g('seasonal.mode', 'auto');
+    if (m !== 'auto') return m;
+    const mo = today().getMonth();
+    return mo === 11 || mo < 2 ? 'winter' : mo < 5 ? 'spring' : mo < 8 ? 'summer' : 'autumn';
+  };
+  const hatNow = () => {
+    const p = forceHat != null ? String(forceHat) : String(g('seasonal.hat', 'auto'));
+    if (p === 'true' || p === 'on') return true;
+    if (p === 'false' || p === 'off') return false;
+    const d = today(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const a = g('seasonal.hatStart', '12-01'), b = g('seasonal.hatEnd', '01-06');
+    return a <= b ? md >= a && md <= b : md >= a || md <= b;
+  };
+  const cv = document.createElement('canvas');
+  cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const minN = +g('snow.minFlakes', 45), maxN = +g('snow.maxFlakes', 170), dens = +g('snow.density', 9000);
+  const sizeM = +g('snow.sizeMultiplier', 1), speedM = +g('snow.speedMultiplier', 1);
+  const snowCol = g('snow.color', '235, 243, 255');
+  let pW, pH, flakes = [], pT = 0, pRaf = 0, cur = null;
+  const pMake = init => {
+    const z = Math.random(), k = cur.kind, fall = k !== 'fly';
+    return { x: Math.random() * pW, y: (init || !fall) ? Math.random() * pH : -12, r: (k === 'leaf' ? 1.6 + z * 2.6 : k === 'petal' ? 1.3 + z * 1.8 : k === 'fly' ? 1.2 + z * 1.8 : .8 + z * 2.4) * sizeM, v: (.3 + z * 1.0) * speedM * (k === 'dot' ? 1 : .8), ph: Math.random() * 6.28, sw: .4 + Math.random() * .8, a: .35 + z * .55, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .05, c: LEAF[Math.floor(Math.random() * 4)] };
+  };
+  function pSize(){
+    const d = Math.min(devicePixelRatio || 1, 2);
+    pW = innerWidth; pH = innerHeight;
+    cv.width = pW * d; cv.height = pH * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(Math.min(maxN, Math.max(minN, pW * pH / dens)) * cur.f);
+    while (flakes.length < n) flakes.push(pMake(true));
+    flakes.length = n;
+    if (still) pDraw();
   }
+  function pDraw(){
+    ctx.clearRect(0, 0, pW, pH);
+    for (const f of flakes){
+      if (cur.kind === 'dot'){ ctx.fillStyle = 'rgba(' + snowCol + ',' + f.a + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+      else if (cur.kind === 'fly'){
+        const b = .35 + .65 * Math.max(0, Math.sin(pT * f.sw * 2 + f.ph));
+        ctx.fillStyle = 'rgba(255,226,120,' + b * .12 + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 5, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,240,170,' + b + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      } else {
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+        ctx.beginPath();
+        if (cur.kind === 'petal'){ ctx.fillStyle = 'rgba(255,183,213,' + f.a + ')'; ctx.ellipse(0, 0, f.r * 1.6, f.r * .9, 0, 0, 6.283); }
+        else { ctx.fillStyle = 'rgba(' + f.c + ',' + Math.min(1, f.a + .2) + ')'; ctx.moveTo(0, -f.r * 1.8); ctx.quadraticCurveTo(f.r * 1.4, -f.r * .2, 0, f.r * 1.8); ctx.quadraticCurveTo(-f.r * 1.4, -f.r * .2, 0, -f.r * 1.8); }
+        ctx.fill(); ctx.restore();
+      }
+    }
+  }
+  function pTick(){
+    pT += .016;
+    for (const f of flakes){
+      if (cur.kind === 'fly'){ f.x += Math.cos(pT * f.sw * .7 + f.ph) * .35; f.y += Math.sin(pT * f.sw * .5 + f.ph * 1.3) * .3; if (f.x < -10) f.x = pW + 10; if (f.x > pW + 10) f.x = -10; if (f.y < -10) f.y = pH + 10; if (f.y > pH + 10) f.y = -10; }
+      else {
+        f.y += f.v; f.rot += f.vr;
+        f.x += Math.sin(pT * f.sw + f.ph) * (cur.kind === 'dot' ? .35 : .8) + .12;
+        if (f.y > pH + 12) Object.assign(f, pMake(false), { x: Math.random() * pW });
+        if (f.x > pW + 12) f.x = -12;
+      }
+    }
+    pDraw();
+    pRaf = requestAnimationFrame(pTick);
+  }
+  function applySeason(){
+    const s = g('features.snow', true) ? seasonNow() : 'off';
+    if (hatEl) hatEl.style.display = (g('features.santaHat', true) && hatNow()) ? '' : 'none';
+    cancelAnimationFrame(pRaf); flakes = [];
+    cur = SEA[s] || null;
+    cv.style.display = cur ? '' : 'none';
+    if (!cur) return;
+    pSize();
+    if (!still) pTick();
+  }
+  addEventListener('resize', () => { if (cur) pSize(); });
+  const info = () => ({ season: g('features.snow', true) ? seasonNow() : 'off', hat: !!(g('features.santaHat', true) && hatNow()) });
+  window.season = {
+    set(n){ forceSeason = n; applySeason(); return info(); },
+    hat(v){ forceHat = String(v); applySeason(); return info(); },
+    date(d){ simDate = d || null; applySeason(); return info(); },
+    auto(){ forceSeason = forceHat = simDate = null; applySeason(); return info(); },
+    get: info
+  };
+  applySeason();
 
   /* ---------- 3. Effects + reveal ---------- */
   const xLead = $('.lead'), xLeadTxt = xLead.textContent;

@@ -16,6 +16,7 @@
     "snow": true,
     "santaHat": true,
     "viewCounter": true,
+    "clock": true,
     "discordPresence": true,
     "musicPlayer": true,
     "disableRightClick": true,
@@ -111,6 +112,8 @@
     "cover": "assets/music.png",
     "subtitle": "music.mp3",
     "defaultVolume": 80,
+    "_visualizer_note": "Music bars react to the song itself. enabled: true/false, bars: 3 to 32.",
+    "visualizer": { "enabled": true, "bars": 10 },
     "startWithLoopOn": false,
     "texts": {
       "ready": "ready",
@@ -156,8 +159,27 @@
     "errorText": "?"
   },
 
+  "clock": {
+    "_note": "Time in the top bar. Needs features.clock = true. timeZone is an IANA name, e.g. Europe/Berlin.",
+    "timeZone": "Europe/Berlin",
+    "label": "local time",
+    "tooltip": "Time in Germany",
+    "hour12": false,
+    "showSeconds": false
+  },
+
+  "seasonal": {
+    "_note": "Changes by itself with the date. features.snow = master switch for the falling stuff, features.santaHat = master switch for the hat.",
+    "_mode_note": "auto, or force one: winter, spring, summer, autumn, off. Winter Dec-Feb snow, spring Mar-May petals, summer Jun-Aug fireflies, autumn Sep-Nov leaves.",
+    "mode": "auto",
+    "_hat_note": "auto = hat only between hatStart and hatEnd (MM-DD). Or force: on / off.",
+    "hat": "auto",
+    "hatStart": "12-01",
+    "hatEnd": "01-06"
+  },
+
   "snow": {
-    "_note": "Needs features.snow = true.",
+    "_note": "Particle amount, size and speed for ALL seasons (needs features.snow = true). color = winter snow only.",
     "minFlakes": 45,
     "maxFlakes": 170,
     "_density_note": "Bigger number = fewer flakes on the screen.",
