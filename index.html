@@ -237,7 +237,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .fatal{max-width:60ch;margin:12vh auto;padding:0 20px;color:var(--txt);font:16px/1.6 var(--mono)}
-.boot{font-size:15px;min-height:1.65em}
 </style>
 <noscript><style>html.loading body{visibility:visible}</style></noscript>
 </head>
@@ -256,7 +255,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
   <section class="hero">
     <div class="intro">
-      <p class="boot ps" aria-hidden="true"></p>
       <h1 class="name"><span class="name-t"></span><svg class="hat" viewBox="0 0 100 90" aria-hidden="true"><path d="M12 68C16 36 40 10 74 14c6 0 10 6 10 12 2 18 6 32 10 42z" fill="#d62839"/><path d="M60 16c10 24 20 42 34 52H70C66 50 62 30 60 16z" fill="#a8192a" opacity=".55"/><rect x="4" y="62" width="92" height="21" rx="10.5" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/><circle cx="80" cy="17" r="10" fill="#f4f7ff" stroke="#cfd8ee" stroke-width="2"/></svg></h1>
       <p class="lead"></p>
       <p class="dim age"></p>
@@ -621,7 +619,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           }
           lastM = m;
         }
-        const b = el('b', 'l' + c.level); b.style.animationDelay = (w * 7) + 'ms';
+        const b = el('b', 'l' + c.level);
         b.style.gridRow = day + 2; b.style.gridColumn = w + 1;
         const key = c.count === 0 ? 'tipNone' : c.count === 1 ? 'tipOne' : 'tipMany';
         const dflt = { tipNone: 'No contributions on {date}.', tipOne: '1 contribution on {date}.', tipMany: '{count} contributions on {date}.' }[key];
@@ -691,24 +689,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
 
   /* ---------- 3. Effects + reveal ---------- */
-  const xBoot = $('.boot'), xName = $('.name-t'), xHat = $('.hat'), xLead = $('.lead');
-  const xBootTxt = g('hero.prompt', 'guest@' + g('brand.text', 'site') + g('brand.separator', '.') + g('brand.suffix', '') + ':~$ whoami');
-  const xNameTxt = xName.textContent, xLeadTxt = xLead.textContent;
-  if (!xBootTxt) xBoot.remove();
+  const xLead = $('.lead'), xLeadTxt = xLead.textContent;
   let heroDone = Promise.resolve();
-  if (FX.calm){ if (xBootTxt) xBoot.textContent = xBootTxt; }
-  else {
-    if (FX.on('scramble')){ xName.style.visibility = 'hidden'; if (xHat) xHat.classList.add('pre'); }
+  if (!FX.calm){
     xLead.style.visibility = 'hidden';
     if (ageEl.isConnected){ ageEl.style.opacity = 0; ageEl.style.transition = 'opacity .8s'; }
     document.querySelectorAll('.lbl,.hi').forEach(n => { if (FX.on('typewriter') && n.textContent){ n.dataset.t = n.textContent; n.textContent = ''; } });
     heroDone = (async () => {
-      await FX.sleep(250);
-      if (xBootTxt) await FX.type(xBoot, xBootTxt, { speed: 30 });
-      xName.style.visibility = '';
-      await FX.scramble(xName, xNameTxt, { duration: 950 });
-      if (FX.on('scramble')) xName.classList.add('sheen');
-      if (xHat) xHat.classList.remove('pre');
+      await FX.sleep(450);
       xLead.style.visibility = '';
       await FX.ghostType(xLead, xLeadTxt, { keep: true, speed: 36 });
       if (ageEl.isConnected) ageEl.style.opacity = 1;
@@ -719,8 +707,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     const h = sec.querySelector('.hi');
     if (h && h.dataset.t){ const t = h.dataset.t; delete h.dataset.t; FX.ghostType(h, t, { speed: 30 }); }
   };
-  FX.reveal(document.querySelectorAll('.find,.about,.skills,.live,.gh,.about p:not(.hi),.files li'), typeIn, Promise.race([heroDone, FX.sleep(4500)]));
-  requestAnimationFrame(() => root.classList.remove('loading'));
+  FX.lock();
+  FX.sequence(document.querySelectorAll('.find,.rows,.about,.about p:not(.hi),.skills,.files li,.live,.gh'), typeIn, Promise.race([heroDone, FX.sleep(6000)]), 110).catch(() => {}).then(FX.unlock);
+  setTimeout(FX.unlock, 15000);
+    requestAnimationFrame(() => root.classList.remove('loading'));
 
   /* ---------- 4. Live stuff, starts after reveal ---------- */
   if (counterOn) startCounter();

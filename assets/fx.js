@@ -4,6 +4,8 @@
   var d = document, root = d.documentElement;
   var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var cfg = { typewriter: true, scramble: true, reveal: true, spotlight: true, grain: true, progress: true, pageFade: true, speed: 34 };
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  scrollTo(0, 0);
   var FX = { cfg: cfg, calm: calm };
   var on = function (k) { return !calm && cfg[k] !== false; };
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -12,26 +14,16 @@
   if (!calm) { root.classList.add('fx-pre'); setTimeout(function () { root.classList.remove('fx-pre'); }, 2500); }
 
   var css = '' +
-    'html.fx-pre .head .lbl,html.fx-pre .head .name{visibility:hidden}' +
+    'html.fx-pre .head .lbl{visibility:hidden}' +
     '.fx-caret::after{content:"";display:inline-block;width:.6ch;height:1.05em;margin-left:3px;background:var(--acc2);vertical-align:-.15em;animation:fxc 1.05s steps(1) infinite}' +
     '@keyframes fxc{50%{opacity:0}}' +
     '.tw-ghost{visibility:hidden}.tw-live{position:absolute;left:0;right:0;top:0}' +
     '.fx-on .rv{opacity:0;transform:translateY(22px);filter:blur(8px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),filter .8s;transition-delay:var(--d,0s)}' +
     '.fx-on .rv.in{opacity:1;transform:none;filter:none}' +
     '.fx-grain{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.055;mix-blend-mode:overlay}' +
-    '.fx-spot{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .5s;background:radial-gradient(560px circle at var(--mx,50%) var(--my,30%),color-mix(in srgb,var(--acc) 12%,transparent),transparent 62%)}' +
-    '.fx-spot.on{opacity:1}' +
-    '.btn,.music,.presence,.gh-box,.grid a{position:relative}' +
-    '.btn::after,.music::after,.presence::after,.gh-box::after,.grid a::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(220px circle at var(--px,50%) var(--py,50%),color-mix(in srgb,var(--acc) 17%,transparent),transparent 70%)}' +
-    '.btn:hover::after,.music:hover::after,.presence:hover::after,.gh-box:hover::after,.grid a:hover::after{opacity:1}' +
     '#fx-prog{position:fixed;left:0;top:0;height:2px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--acc),var(--acc2));z-index:30;pointer-events:none}' +
     '@keyframes fxin{from{opacity:0}}body{animation:fxin .6s both}' +
     'html.fx-leave body{opacity:0;transition:opacity .22s}' +
-    '.name-t.sheen{background:linear-gradient(100deg,var(--strong) 38%,color-mix(in srgb,var(--acc2) 70%,#fff) 50%,var(--strong) 62%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fxsheen 2.4s ease-out 1 forwards}' +
-    '@keyframes fxsheen{to{background-position:0 0}}' +
-    '.hat{transition:opacity .5s,transform .7s cubic-bezier(.3,1.6,.5,1)}.hat.pre{opacity:0;transform:rotate(-16deg) translateY(-26px)}' +
-    '.fx-on .gh-grid b{opacity:0;animation:none}.fx-on .gh.in .gh-grid b{animation:fxcell .5s both}' +
-    '@keyframes fxcell{from{opacity:0;transform:scale(.3)}to{opacity:1}}' +
     '.pl.on .cover{box-shadow:4px 4px 0 var(--shadow),0 0 30px color-mix(in srgb,var(--acc) 45%,transparent)}' +
     '#lb.on{animation:fxfade .22s}@keyframes fxfade{from{opacity:0}}' +
     '#lb img.sw{animation:fxzoom .32s cubic-bezier(.2,.8,.2,1)}@keyframes fxzoom{from{opacity:0;transform:scale(.96)}}';
@@ -104,6 +96,27 @@
     els.forEach(function (e) { io.observe(e); });
   };
 
+  /* reveal in order, top to bottom, on a timer (no scrolling needed) */
+  FX.sequence = function (els, cb, wait, gap) {
+    els = Array.prototype.slice.call(els);
+    if (!on('reveal')) { els.forEach(function (e) { cb && cb(e); }); return Promise.resolve(); }
+    root.classList.add('fx-on');
+    els.forEach(function (e) { e.classList.add('rv'); });
+    return (wait || Promise.resolve()).then(function () {
+      var p = Promise.resolve();
+      els.forEach(function (e) {
+        p = p.then(function () {
+          e.classList.add('in'); cb && cb(e);
+          setTimeout(function () { e.classList.remove('rv', 'in'); }, 1100);
+          return sleep(gap || 120);
+        });
+      });
+      return p.then(function () { return sleep(600); });
+    });
+  };
+  FX.lock = function () { root.style.overflow = 'hidden'; if (d.body) d.body.style.overflow = 'hidden'; scrollTo(0, 0); };
+  FX.unlock = function () { root.style.overflow = ''; if (d.body) d.body.style.overflow = ''; };
+
   function init() {
     var s = d.createElement('style'); s.textContent = css; d.head.appendChild(s);
     if (on('grain')) {
@@ -111,18 +124,6 @@
       var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>";
       g.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
       d.body.appendChild(g);
-    }
-    var hover = window.matchMedia && matchMedia('(hover:hover)').matches;
-    if (on('spotlight') && hover) {
-      var sp = d.createElement('div'); sp.className = 'fx-spot'; sp.setAttribute('aria-hidden', 'true'); d.body.appendChild(sp);
-      var raf = 0, mx = 0, my = 0;
-      d.addEventListener('mousemove', function (e) {
-        mx = e.clientX; my = e.clientY;
-        if (!raf) raf = requestAnimationFrame(function () { raf = 0; sp.style.setProperty('--mx', mx + 'px'); sp.style.setProperty('--my', my + 'px'); sp.classList.add('on'); });
-        var c = e.target.closest && e.target.closest('.btn,.music,.presence,.gh-box,.grid a');
-        if (c) { var r = c.getBoundingClientRect(); c.style.setProperty('--px', (e.clientX - r.left) + 'px'); c.style.setProperty('--py', (e.clientY - r.top) + 'px'); }
-      }, { passive: true });
-      d.addEventListener('mouseleave', function () { sp.classList.remove('on'); });
     }
     if (on('progress')) {
       var p = d.createElement('div'); p.id = 'fx-prog'; d.body.appendChild(p);

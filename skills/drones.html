@@ -190,7 +190,7 @@ document.addEventListener('contextmenu', function(e) {
     var g = document.createElement('div'); g.className = 'grid';
     files.forEach(function(_,i){ g.appendChild(tile(i,false)); });
     host.appendChild(g);
-    FX.reveal(g.querySelectorAll('a'));
+    var tl = g.querySelectorAll('a'); FX.lock(); FX.sequence(tl, null, null, Math.min(80, 1200 / tl.length)).catch(function(){}).then(FX.unlock); setTimeout(FX.unlock, 10000);
   }
   function renderScroll(){
     /* one row for few photos, two rows (opposite directions) for many */
@@ -235,9 +235,9 @@ document.addEventListener('contextmenu', function(e) {
 </script>
 <script>
 FX.load('/settings.json').then(function(){
-  var l=document.querySelector('.head .lbl'), n=document.querySelector('.head .name'), lt=l.textContent, nt=n.textContent;
-  if(FX.calm){ document.documentElement.classList.remove('fx-pre'); return; }
-  l.textContent=''; FX.scramble(n,nt,{duration:800}); document.documentElement.classList.remove('fx-pre');
+  var l=document.querySelector('.head .lbl'), lt=l.textContent;
+  document.documentElement.classList.remove('fx-pre');
+  if(FX.calm) return;
   FX.type(l,lt,{speed:45});
 });
 </script>

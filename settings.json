@@ -63,8 +63,6 @@
   },
 
   "hero": {
-    "_prompt_note": "Terminal line typed above the name. Leave empty to hide it.",
-    "prompt": "guest@maxvel.top:~$ whoami",
     "name": "Maxvel",
     "tagline": "Coding, 3D printing, CAD and drones.",
     "age": {
