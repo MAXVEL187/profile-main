@@ -66,7 +66,6 @@ body{
 .views-l{color:var(--dim);font-size:12px}
 .views::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2s ease-in-out infinite;flex:none}
 @keyframes pulse{50%{opacity:.35}}
-@media (max-width:420px){.views-l{display:none}}
 
 /* Page: open layout, no boxes except the player */
 .page{width:100%;max-width:var(--maxw);margin:0 auto;flex:1;display:flex;flex-direction:column}
@@ -258,7 +257,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .clock svg{width:18px;height:18px;flex:none;stroke:var(--acc2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .clock-t{color:var(--strong);font-weight:700;font-variant-numeric:tabular-nums}
 .clock-l{color:var(--dim);font-size:12px}
-@media (max-width:520px){.clock-l{display:none}}
+.views,.clock{gap:0;cursor:pointer}
+.views::before{margin-right:8px}
+.views svg,.clock svg{margin-right:8px}
+.views-l,.clock-l{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:max-width .3s ease,opacity .25s,margin .3s ease}
+.clock.open .clock-l{max-width:14ch;opacity:1;margin-right:8px}
+.views.open .views-l{max-width:8ch;opacity:1;margin-left:8px}
+@media (hover:hover){.clock:hover .clock-l{max-width:14ch;opacity:1;margin-right:8px}.views:hover .views-l{max-width:8ch;opacity:1;margin-left:8px}}
 .eq.viz i{animation:none!important;transform:scaleY(.12);transition:transform .06s linear}
 </style>
 <noscript><style>html.loading body{visibility:visible}</style></noscript>
@@ -713,21 +718,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   const SEA = { winter: { kind: 'dot', f: 1 }, spring: { kind: 'petal', f: .55 }, summer: { kind: 'fly', f: .4 }, autumn: { kind: 'leaf', f: .45 } };
   const LEAF = ['201,98,36', '230,140,40', '170,60,30', '205,165,55'];
   const qs = new URLSearchParams(location.search);
-  let simDate = qs.get('date'), forceSeason = qs.get('season'), forceHat = qs.get('hat');
+  let simDate = qs.get('date'), forceSeason = qs.get('season');
   const today = () => { const d = simDate ? new Date(simDate + 'T12:00:00') : new Date(); return isNaN(d) ? new Date() : d; };
   const seasonNow = () => {
     const m = forceSeason || g('seasonal.mode', 'auto');
     if (m !== 'auto') return m;
     const mo = today().getMonth();
     return mo === 11 || mo < 2 ? 'winter' : mo < 5 ? 'spring' : mo < 8 ? 'summer' : 'autumn';
-  };
-  const hatNow = () => {
-    const p = forceHat != null ? String(forceHat) : String(g('seasonal.hat', 'auto'));
-    if (p === 'true' || p === 'on') return true;
-    if (p === 'false' || p === 'off') return false;
-    const d = today(), md = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const a = g('seasonal.hatStart', '12-01'), b = g('seasonal.hatEnd', '01-06');
-    return a <= b ? md >= a && md <= b : md >= a || md <= b;
   };
   const cv = document.createElement('canvas');
   cv.id = 'snow'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
@@ -783,7 +780,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
   function applySeason(){
     const s = g('features.snow', true) ? seasonNow() : 'off';
-    if (hatEl) hatEl.style.display = (g('features.santaHat', true) && hatNow()) ? '' : 'none';
+    if (hatEl) hatEl.style.display = (g('features.santaHat', true) && s === 'winter') ? '' : 'none';
     cancelAnimationFrame(pRaf); flakes = [];
     cur = SEA[s] || null;
     cv.style.display = cur ? '' : 'none';
@@ -792,15 +789,22 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     if (!still) pTick();
   }
   addEventListener('resize', () => { if (cur) pSize(); });
-  const info = () => ({ season: g('features.snow', true) ? seasonNow() : 'off', hat: !!(g('features.santaHat', true) && hatNow()) });
+  const info = () => { const s = g('features.snow', true) ? seasonNow() : 'off'; return { season: s, hat: !!(g('features.santaHat', true) && s === 'winter') }; };
   window.season = {
     set(n){ forceSeason = n; applySeason(); return info(); },
-    hat(v){ forceHat = String(v); applySeason(); return info(); },
     date(d){ simDate = d || null; applySeason(); return info(); },
-    auto(){ forceSeason = forceHat = simDate = null; applySeason(); return info(); },
+    auto(){ forceSeason = simDate = null; applySeason(); return info(); },
     get: info
   };
   applySeason();
+
+  // Tap/click a top-bar chip to unfold it
+  const chips = document.querySelectorAll('.clock,.views');
+  chips.forEach(c => {
+    c.addEventListener('click', e => { e.stopPropagation(); chips.forEach(o => { if (o !== c) o.classList.remove('open'); }); c.classList.toggle('open'); });
+    c.addEventListener('mouseleave', () => c.classList.remove('open'));
+  });
+  document.addEventListener('click', () => chips.forEach(c => c.classList.remove('open')));
 
   /* ---------- 3. Effects + reveal ---------- */
   const xLead = $('.lead'), xLeadTxt = xLead.textContent;
