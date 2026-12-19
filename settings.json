@@ -25,6 +25,19 @@
     "githubGraph": true
   },
 
+  "effects": {
+    "_note": "Premium effects. true = on, false = off. Visitors who have \"reduce motion\" turned on in their system never see animations.",
+    "typewriter": true,
+    "scramble": true,
+    "reveal": true,
+    "spotlight": true,
+    "grain": true,
+    "progress": true,
+    "pageFade": true,
+    "_speed_note": "Typing speed: milliseconds per letter. Smaller = faster.",
+    "speed": 34
+  },
+
   "github": {
     "_note": "Contributions graph at the very bottom. Needs features.githubGraph = true.",
     "username": "MAXVEL187",
@@ -50,6 +63,8 @@
   },
 
   "hero": {
+    "_prompt_note": "Terminal line typed above the name. Leave empty to hide it.",
+    "prompt": "guest@maxvel.top:~$ whoami",
     "name": "Maxvel",
     "tagline": "Coding, 3D printing, CAD and drones.",
     "age": {

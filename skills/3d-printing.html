@@ -81,6 +81,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc2);outline-offse
 #lb .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="/assets/fx.js"></script>
 </head>
 <script>
 document.addEventListener('contextmenu', function(e) {
@@ -174,7 +175,7 @@ document.addEventListener('contextmenu', function(e) {
       host.innerHTML = '<p class="empty">No photos yet. Put images in <code>'+FOLDER+'</code> and reload. Name them <code>1.jpg</code>, <code>2.jpg</code>, <code>3.jpg</code> and so on, or list the file names in <code>'+FOLDER+'images.json</code>.</p>';
       return;
     }
-    countEl.textContent = files.length + (files.length===1 ? ' photo' : ' photos');
+    FX.type(countEl, files.length + (files.length===1 ? ' photo' : ' photos'), {speed:40});
     MODE==='grid' ? renderGrid() : renderScroll();
   }
   function tile(i,dup){
@@ -189,6 +190,7 @@ document.addEventListener('contextmenu', function(e) {
     var g = document.createElement('div'); g.className = 'grid';
     files.forEach(function(_,i){ g.appendChild(tile(i,false)); });
     host.appendChild(g);
+    FX.reveal(g.querySelectorAll('a'));
   }
   function renderScroll(){
     /* one row for few photos, two rows (opposite directions) for many */
@@ -210,7 +212,7 @@ document.addEventListener('contextmenu', function(e) {
 
   /* Lightbox */
   var lb = document.getElementById('lb'), lbi = lb.querySelector('img'), cap = lb.querySelector('.cap'), cur = 0;
-  function show(i){ cur = (i+files.length)%files.length; lbi.src = files[cur]; cap.textContent = (cur+1)+' / '+files.length; }
+  function show(i){ cur = (i+files.length)%files.length; lbi.src = files[cur]; lbi.classList.remove('sw'); void lbi.offsetWidth; lbi.classList.add('sw'); cap.textContent = (cur+1)+' / '+files.length; }
   function open(i){ show(i); lb.classList.add('on'); document.body.style.overflow='hidden'; }
   function close(){ lb.classList.remove('on'); document.body.style.overflow=''; lbi.removeAttribute('src'); }
   host.addEventListener('click',function(e){
@@ -221,6 +223,8 @@ document.addEventListener('contextmenu', function(e) {
   lb.querySelector('.l').onclick = function(){ show(cur-1); };
   lb.querySelector('.r').onclick = function(){ show(cur+1); };
   lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  var tx=0; lb.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>50) show(cur+(dx<0?1:-1));});
   document.addEventListener('keydown',function(e){
     if(!lb.classList.contains('on')) return;
     if(e.key==='Escape') close();
@@ -228,6 +232,14 @@ document.addEventListener('contextmenu', function(e) {
     if(e.key==='ArrowRight') show(cur+1);
   });
 })();
+</script>
+<script>
+FX.load('/settings.json').then(function(){
+  var l=document.querySelector('.head .lbl'), n=document.querySelector('.head .name'), lt=l.textContent, nt=n.textContent;
+  if(FX.calm){ document.documentElement.classList.remove('fx-pre'); return; }
+  l.textContent=''; FX.scramble(n,nt,{duration:800}); document.documentElement.classList.remove('fx-pre');
+  FX.type(l,lt,{speed:45});
+});
 </script>
 </body>
 </html>
