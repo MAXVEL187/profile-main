@@ -265,6 +265,29 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .views.open .views-l{max-width:8ch;opacity:1;margin-left:8px}
 @media (hover:hover){.clock:hover .clock-l{max-width:14ch;opacity:1;margin-right:8px}.views:hover .views-l{max-width:8ch;opacity:1;margin-left:8px}}
 .eq.viz i{animation:none!important;transform:scaleY(.12);transition:transform .06s linear}
+
+/* Layout: one section space (--s), one box space (--b) */
+:root{--s:40px;--b:16px}
+.hero{padding:var(--s) 0}
+.find,.rows,.live,.gh{padding:var(--s) 0}
+.rows,.live{column-gap:var(--b)}
+.links,.files{gap:var(--b)}
+.lbl{margin-bottom:var(--b)}
+@media (min-width:901px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  :root{--s:28px;--b:12px}
+  .page{gap:0}
+  .hero,.rows{display:contents}
+  .intro{padding:var(--s) 0}
+  .find{order:2}
+  .about,.skills{border-top:1px solid var(--line);padding:var(--s) 0}
+  .about{order:3} .skills{order:4}
+  .live{gap:var(--s);padding:var(--s) 0}
+  .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .links .btn{min-width:0;overflow:hidden}
+  .links .btn:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:380px){.links{grid-template-columns:1fr}}
 </style>
 <noscript><style>html.loading body{visibility:visible}</style></noscript>
 </head>
