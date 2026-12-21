@@ -876,14 +876,19 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       catch { out.textContent = g('counter.errorText', '?'); }
     }
     (async () => {
-      // Only count a visitor once: remember it in localStorage after a successful POST
+      // Block repeat visitor counts for 60 seconds after a successful POST
       const KEY = 'viewCounted';
+      const BLOCK_MS = 60 * 1000;
       let counted = false;
-      try { counted = !!localStorage.getItem(KEY); } catch (_) {}
+      try {
+        const expiresAt = Number(localStorage.getItem(KEY));
+        counted = Number.isFinite(expiresAt) && expiresAt > Date.now();
+        if (!counted) localStorage.removeItem(KEY);
+      } catch (_) {}
       if (g('counter.countVisits', true) && !counted) {
         try {
           const r = await fetch(API, { method: 'POST' });
-          if (r.ok) { try { localStorage.setItem(KEY, '1'); } catch (_) {} }
+          if (r.ok) { try { localStorage.setItem(KEY, String(Date.now() + BLOCK_MS)); } catch (_) {} }
         } catch (_) {}
       }
       update(); // once per page load, no polling
