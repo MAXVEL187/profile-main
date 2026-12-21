@@ -28,15 +28,14 @@
 
   "effects": {
     "_note": "Premium effects. true = on, false = off. Visitors who have \"reduce motion\" turned on in their system never see animations.",
-    "print3d": true,
-    "buildPlate": true,
+    "hatDrop": true,
     "newFonts": true,
     "skillRows": true,
     "scrollFx": true,
     "galleryFx": true,
     "viewTransitions": true,
     "typewriter": true,
-    "scramble": false,
+    "scramble": true,
     "reveal": true,
     "spotlight": true,
     "grain": true,
