@@ -217,6 +217,6 @@
     },
     "_font_note": "Leave empty for the default monospace look. Example: \"Courier New\"",
     "font": "",
-    "maxWidth": "1200px"
+    "maxWidth": "5000px"
   }
 }
