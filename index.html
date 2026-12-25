@@ -392,7 +392,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 </main>
 <div id="toast" role="status"></div>
 
-<script src="assets/fx.js?v=4"></script>
+<script src="assets/fx.js?v=5"></script>
 <script src="assets/premium.js?v=2"></script>
 <script>
 (async function(){
@@ -841,6 +841,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   /* ---------- 3. Effects + reveal ---------- */
   const xLead = $('.lead'), xLeadTxt = xLead.textContent;
   let heroDone = Promise.resolve();
+  // start loading right away; the tagline types first while this arrives
+  const phrases = fetch('phrases.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []);
   if (!FX.calm){
     xLead.style.visibility = 'hidden';
     if (ageEl.isConnected){ ageEl.style.opacity = 0; ageEl.style.transition = 'opacity .8s'; }
@@ -851,6 +853,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       await FX.ghostType(xLead, xLeadTxt, { keep: true, speed: 36 });
       if (ageEl.isConnected) ageEl.style.opacity = 1;
     })();
+    // not part of heroDone, so the rest of the page never waits for the loop
+    heroDone.then(() => phrases).then(list => FX.rotate(xLead, xLeadTxt, list));
   }
   const typeIn = sec => {
     sec.querySelectorAll('.lbl').forEach(l => { if (l.dataset.t){ const t = l.dataset.t; delete l.dataset.t; FX.type(l, t, { speed: 45 }); } });

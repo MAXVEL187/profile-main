@@ -102,11 +102,11 @@
     "_icons_note": "icon can be: tiktok, instagram, github, discord, mail, youtube, website, link",
     "_copy_note": "\"copy\": true makes the button copy the value to the clipboard instead of opening a link.",
     "links": [
-      { "icon": "tiktok", "label": "tiktok", "value": "@maxvel187", "url": "https://www.tiktok.com/@maxvel187", "newTab": true },
-      { "icon": "instagram", "label": "instagram", "value": "@maxvel187_", "url": "https://www.instagram.com/maxvel187_", "newTab": true },
+      { "icon": "mail", "label": "mail", "value": "contact@maxvel.top", "url": "mailto:contact@maxvel.top" },
       { "icon": "github", "label": "github", "value": "MAXVEL187", "url": "https://github.com/MAXVEL187", "newTab": true },
       { "icon": "discord", "label": "discord", "value": "qwet.x", "copy": true, "tooltip": "Click to copy" },
-      { "icon": "mail", "label": "mail", "value": "contact@maxvel.top", "url": "mailto:contact@maxvel.top" }
+      { "icon": "instagram", "label": "instagram", "value": "@maxvel187_", "url": "https://www.instagram.com/maxvel187_", "newTab": true },
+      { "icon": "tiktok", "label": "tiktok", "value": "@maxvel187", "url": "https://www.tiktok.com/@maxvel187", "newTab": true }
     ]
   },
 

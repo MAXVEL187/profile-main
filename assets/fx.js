@@ -52,6 +52,36 @@
     g.className = 'tw-ghost'; g.textContent = text; l.className = 'tw-live';
     el.append(g, l); return FX.type(l, text, o);
   };
+  /* after `first` has been typed into el: backspace it, then loop through the phrases in a random order */
+  FX.rotate = function (el, first, list) {
+    if (!on('typewriter') || !Array.isArray(list)) return;
+    var q = list.filter(function (p, i) { return typeof p === 'string' && p && p !== first && list.indexOf(p) === i; });
+    if (!q.length) return;
+    for (var i = q.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = q[i]; q[i] = q[j]; q[j] = t; }
+    /* every line is stacked invisibly in one grid cell, so the tallest reserves the height and the page never jumps */
+    var live = d.createElement('span');
+    el.textContent = ''; el.style.display = 'grid'; el.setAttribute('aria-label', first);
+    [first].concat(q).forEach(function (p) {
+      var g = d.createElement('span'); g.className = 'tw-ghost'; g.style.gridArea = '1/1'; g.textContent = p; el.appendChild(g);
+    });
+    live.style.gridArea = '1/1'; live.setAttribute('aria-hidden', 'true'); live.className = 'fx-caret'; live.textContent = first;
+    el.appendChild(live);
+    var erase = function () {
+      return new Promise(function (res) {
+        (function step() {
+          if (!live.textContent) return res();
+          live.textContent = live.textContent.slice(0, -1);
+          setTimeout(step, 28);
+        })();
+      });
+    };
+    var n = 0;
+    (function next() {
+      sleep(2200).then(erase).then(function () { return sleep(350); })
+        .then(function () { return FX.type(live, q[n++ % q.length], { keep: true, speed: 45 }); })
+        .then(next);
+    })();
+  };
   /* random characters that settle into the real text */
   FX.scramble = function (el, text, o) {
     return new Promise(function (res) {
