@@ -39,6 +39,50 @@ export function initDevtoolsGuard() {
         return widthDiff || heightDiff;
     }
 
+    // Block common inspection and saving shortcuts
+    function blockShortcuts(e) {
+        const key = e.key.toLowerCase();
+
+        const blocked =
+            // F12
+            e.key === "F12" ||
+
+            // Ctrl / Cmd shortcuts
+            ((e.ctrlKey || e.metaKey) && [
+                "s", // Save
+                "u", // View source
+                "p"  // Print
+            ].includes(key)) ||
+
+            // DevTools shortcuts
+            (e.ctrlKey && e.shiftKey && [
+                "i", // Inspect
+                "j", // Console
+                "c"  // Element picker
+            ].includes(key));
+
+        if (blocked) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+        }
+    }
+
+    // Disable context menu
+    function blockContextMenu(e) {
+        e.preventDefault();
+    }
+
+    // Disable copying and cutting
+    function blockCopy(e) {
+        e.preventDefault();
+    }
+
+    // Prevent dragging content
+    function blockDrag(e) {
+        e.preventDefault();
+    }
+
     function check() {
         const open = detectDevtools();
 
@@ -53,13 +97,28 @@ export function initDevtoolsGuard() {
         }
     }
 
+    // Register protections
+    document.addEventListener("keydown", blockShortcuts, true);
+    document.addEventListener("contextmenu", blockContextMenu);
+    document.addEventListener("copy", blockCopy);
+    document.addEventListener("cut", blockCopy);
+    document.addEventListener("dragstart", blockDrag);
+
     const interval = setInterval(check, 500);
 
     window.addEventListener("resize", check);
 
     return function cleanup() {
         clearInterval(interval);
+
+        document.removeEventListener("keydown", blockShortcuts, true);
+        document.removeEventListener("contextmenu", blockContextMenu);
+        document.removeEventListener("copy", blockCopy);
+        document.removeEventListener("cut", blockCopy);
+        document.removeEventListener("dragstart", blockDrag);
+
         window.removeEventListener("resize", check);
+
         overlay?.remove();
     };
 }
