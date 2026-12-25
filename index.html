@@ -189,23 +189,27 @@ body{
 .peq i:nth-child(2){animation-duration:.55s;animation-delay:-.2s}
 .peq i:nth-child(3){animation-duration:.95s;animation-delay:-.5s}
 .acts{container-type:inline-size}
-.a-lyr{display:none;flex:1.4 1 0;min-width:0;border-left:1px dashed var(--line);padding-left:16px}
+.a-lyr{display:none;flex:1.4 1 0;min-width:0;height:128px;overflow:hidden;position:relative;border-left:1px dashed var(--line);padding-left:16px;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
 .has-lyr .a-lyr{display:block}
-.a-lyr p{margin:0;font-size:12px;line-height:1.4;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.a-lyr p:nth-child(2){margin:6px 0;font-size:16px;font-weight:700;color:var(--strong);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
-.acts.two .a-lyr p:nth-child(odd){display:none}
-.acts.two .a-lyr p:nth-child(2){margin:0;font-size:13px}
-/* narrow card: one lyric line underneath */
+.a-track{position:relative;transition:transform .55s cubic-bezier(.25,.8,.25,1)}
+.a-lyr p{margin:0;padding:5px 12% 5px 0;font-size:14px;font-weight:700;line-height:20px;color:var(--dim);transform-origin:0 50%;transition:color .3s,transform .55s cubic-bezier(.25,.8,.25,1);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.a-lyr p.on{color:var(--strong);transform:scale(1.12)}
+/* two activities: a one-line window */
+.acts.two .a-lyr{height:22px;-webkit-mask-image:none;mask-image:none}
+.acts.two .a-lyr p{display:block;padding:0 12% 0 0;line-height:22px;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+/* narrow card: lyrics underneath */
 @container (max-width:520px){
   .act.has-lyr{flex-wrap:wrap;align-content:center;row-gap:8px}
   .has-lyr .a-body{flex:1 1 0}
-  .a-lyr{flex:0 0 100%;border:0;padding:0}
-  .a-lyr p:nth-child(odd){display:none}
-  .a-lyr p:nth-child(2){margin:0;font-size:14px;-webkit-line-clamp:2}
+  .a-lyr{flex:0 0 100%;border:0;padding:0;height:50px;-webkit-mask-image:none;mask-image:none}
   .acts.two .has-lyr{row-gap:2px}
-  .acts.two .a-lyr p:nth-child(2){-webkit-line-clamp:1}
+  .acts.two .a-lyr{height:20px}
+  .acts.two .a-lyr p{line-height:20px}
   .acts.two .has-lyr .a-bar{display:none}
 }
+.full-tip{position:fixed;z-index:40;max-width:min(360px,calc(100vw - 16px));padding:8px 12px;background:var(--surface);border:1px solid var(--acc);box-shadow:3px 3px 0 var(--shadow);color:var(--strong);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.full-tip[hidden]{display:none}
+.presence .a-title,.presence .a-line,.presence .pr-name{cursor:pointer}
 .pr-idle{height:100%;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:14px}
 @media (max-width:520px){.a-cover{width:84px;height:84px}.acts.two .a-cover{width:52px;height:52px}}
 
@@ -412,7 +416,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <script src="assets/fx.js?v=5"></script>
 <script src="assets/premium.js?v=2"></script>
-<script src="assets/lyrics.js?v=1"></script>
+<script src="assets/lyrics.js?v=5"></script>
 <script>
 (async function(){
   const root = document.documentElement;
@@ -923,6 +927,25 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     const KIND = g('discord.texts.activityKinds', {});
     const maxActs = Math.max(1, Math.min(2, +g('discord.maxActivities', 2)));
     nameEl.textContent = D('defaultName');
+
+    /* hover or tap a name to read all of it */
+    const tip = el('div', 'full-tip'), NAMES = '.a-title, .a-line:not(.t-el), .pr-name';
+    let pinned = false;
+    tip.hidden = true; document.body.appendChild(tip);
+    const hideTip = () => { tip.hidden = true; pinned = false; };
+    const showTip = t => {
+      tip.textContent = t.textContent; tip.hidden = false;
+      const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+      tip.style.top = (r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
+    };
+    presBox.addEventListener('mouseover', e => { const t = e.target.closest(NAMES); if (t && !pinned) showTip(t); });
+    presBox.addEventListener('mouseout', e => { if (!pinned && e.target.closest(NAMES)) hideTip(); });
+    document.addEventListener('click', e => {
+      const t = e.target.closest(NAMES);
+      if (t && presBox.contains(t)){ showTip(t); pinned = true; } else hideTip();
+    });
+    addEventListener('scroll', hideTip, { passive: true });
     live.textContent = D('connecting');
     const idle = txt => { list.className = 'acts one'; list.replaceChildren(el('div', 'pr-idle', txt)); };
     if (!ID){ live.textContent = D('unavailable'); idle(D('unavailable')); return; }
@@ -993,6 +1016,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         return;
       }
       acts.forEach(a => list.appendChild(card(a)));
+      // the song may have changed under an open popup
+      if (!tip.hidden && ![...presBox.querySelectorAll(NAMES)].some(n => n.textContent === tip.textContent)) hideTip();
       tick();
     }
 
