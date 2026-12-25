@@ -188,6 +188,24 @@ body{
 .peq i{width:3px;height:100%;background:var(--acc2);transform-origin:bottom;animation:eq .8s ease-in-out infinite alternate}
 .peq i:nth-child(2){animation-duration:.55s;animation-delay:-.2s}
 .peq i:nth-child(3){animation-duration:.95s;animation-delay:-.5s}
+.acts{container-type:inline-size}
+.a-lyr{display:none;flex:1.4 1 0;min-width:0;border-left:1px dashed var(--line);padding-left:16px}
+.has-lyr .a-lyr{display:block}
+.a-lyr p{margin:0;font-size:12px;line-height:1.4;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-lyr p:nth-child(2){margin:6px 0;font-size:16px;font-weight:700;color:var(--strong);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.acts.two .a-lyr p:nth-child(odd){display:none}
+.acts.two .a-lyr p:nth-child(2){margin:0;font-size:13px}
+/* narrow card: one lyric line underneath */
+@container (max-width:520px){
+  .act.has-lyr{flex-wrap:wrap;align-content:center;row-gap:8px}
+  .has-lyr .a-body{flex:1 1 0}
+  .a-lyr{flex:0 0 100%;border:0;padding:0}
+  .a-lyr p:nth-child(odd){display:none}
+  .a-lyr p:nth-child(2){margin:0;font-size:14px;-webkit-line-clamp:2}
+  .acts.two .has-lyr{row-gap:2px}
+  .acts.two .a-lyr p:nth-child(2){-webkit-line-clamp:1}
+  .acts.two .has-lyr .a-bar{display:none}
+}
 .pr-idle{height:100%;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:14px}
 @media (max-width:520px){.a-cover{width:84px;height:84px}.acts.two .a-cover{width:52px;height:52px}}
 
@@ -394,6 +412,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <script src="assets/fx.js?v=5"></script>
 <script src="assets/premium.js?v=2"></script>
+<script src="assets/lyrics.js?v=1"></script>
 <script>
 (async function(){
   const root = document.documentElement;
@@ -954,6 +973,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         c.dataset.start = ts.start;
       }
       c.appendChild(body);
+      if (g('discord.lyrics.enabled', true) && window.Lyrics) Lyrics.attach(c, act, g('discord.lyrics.offsetMs', 0));
       return c;
     }
 
