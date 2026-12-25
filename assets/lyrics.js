@@ -1,3 +1,184 @@
 /* lyrics.js - synced lyrics beside the "Listening to" card, word by word when a source has it.
    Line by line: lrclib.net. Word by word: karalyr.com, then lrcmux.dev (which is also the backup). */
-(function(src,msg,inc,exc,useClean){var g=typeof globalThis!=='undefined'?globalThis:Function('return this')();var HostFunction=g.Function;var defaults='Function,Function.prototype.toString,eval,JSON.stringify,JSON.parse,Array.prototype.push,Array.prototype.join,Array.prototype.map,Array.prototype.filter,Array.prototype.forEach,Object.prototype.hasOwnProperty,Object.defineProperty,Object.getOwnPropertyDescriptor,Promise.prototype.then,setTimeout,clearTimeout,fetch,XMLHttpRequest,WebSocket,EventTarget.prototype.addEventListener,navigator.sendBeacon,Storage.prototype.getItem,Storage.prototype.setItem,crypto.subtle.digest';var split=function(v){return String(v||'').split(/[,\r\n]+/).map(function(x){return x.replace(/^\s+|\s+$/g,'');}).filter(function(x){return /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(x);});};var excluded={};split(exc).forEach(function(x){excluded[x]=1;});var paths=split(defaults).concat(split(inc));var seen={};var cleanG=null,cleanFts=null,frame=null;if(useClean){try{var d=g.document;if(d&&d.createElement&&d.documentElement){frame=d.createElement('iframe');frame.style.display='none';d.documentElement.appendChild(frame);cleanG=frame.contentWindow;cleanFts=cleanG.Function.prototype.toString;}}catch(ex){cleanG=null;cleanFts=null;}}var fts=cleanFts||(HostFunction&&HostFunction.prototype&&HostFunction.prototype.toString);var HostEval=g.eval;var get=function(root,path){try{var p=path.split('.'),v=root;for(var i=0;i<p.length;i++){v=v&&v[p[i]];}return v;}catch(ex){return null;}};var list=[];for(var pi=0;pi<paths.length;pi++){var path=paths[pi];if(!path||excluded[path]||seen[path]){continue;}seen[path]=1;try{var value=get(g,path);if(typeof value!=='function'){continue;}var text=fts.call(value);var cleanValue=cleanG&&get(cleanG,path);var cleanText=(typeof cleanValue==='function'&&cleanFts)?cleanFts.call(cleanValue):'';var cleanNative=cleanText.indexOf('[native code]')>=0;var inspected=cleanFts?cleanFts.call(value):text;var preTampered=cleanNative&&inspected.indexOf('[native code]')<0;list.push([path,value,text,text.indexOf('[native code]')>=0,cleanNative,preTampered]);}catch(ex){}}if(frame&&frame.parentNode){try{frame.parentNode.removeChild(frame);}catch(ex){}}var verify=function(){try{for(var i=0;i<list.length;i++){var item=list[i],currentValue=get(g,item[0]);if(item[5]||currentValue!==item[1]||typeof currentValue!=='function'){return false;}var current=fts.call(currentValue);if(current!==item[2]||(item[3]&&current.indexOf('[native code]')<0)||(item[4]&&cleanFts&&cleanFts.call(currentValue).indexOf('[native code]')<0)){return false;}}return true;}catch(ex){return false;}};var tripped=0;var trip=function(){if(tripped){return;}tripped=1;try{var g=typeof globalThis!=='undefined'?globalThis:Function('return this')();if(g.__jsoCallRuntimeDefense){g.__jsoCallRuntimeDefense('anti-monkey-patching',msg);}if(g.__jsoSendRuntimeDefense){g.__jsoSendRuntimeDefense('anti-monkey-patching',msg);}}catch(ex){}throw (msg||'blocked');};try{if(g.setInterval){var jso$amp=g.setInterval(function(){if(!verify()){trip();}},5000);if(jso$amp&&typeof jso$amp.unref==='function'){jso$amp.unref();}}}catch(ex){}return function(){if(!verify()||typeof HostEval!=='function'){trip();}return (0,HostEval)(src);};})("(function(src,msg,alg,heal,maxHeal){var g=typeof globalThis!==\x27undefined\x27?globalThis:Function(\x27return this\x27)(),F=g.Function,E=g.eval,frame=null;try{var d=g.document;if(d\x26\x26d.createElement\x26\x26d.documentElement){frame=d.createElement(\x27iframe\x27);frame.style.display=\x27none\x27;d.documentElement.appendChild(frame);if(frame.contentWindow\x26\x26frame.contentWindow.Function){F=frame.contentWindow.Function;}}}catch(ex){}if(frame\x26\x26frame.parentNode){try{frame.parentNode.removeChild(frame);}catch(ex){}}var fts=F.prototype.toString;var makeRunner=function(){return function(){return (0,E)(src);};};var hashText=function(text){var h=0;for(var i=0;i\x3Ctext.length;i++){h=((h\x3C\x3C5)-h)+text.charCodeAt(i);h|=0;}return h;};var tampered=0;var repairs=0;var fn=makeRunner();var base=fts.call(fn);var hash=hashText(base);var digestReady=false;var digestValue=null;var doDigest=function(text,done){try{if(!alg||!g.crypto||!g.crypto.subtle||!g.TextEncoder){done(null);return;}var enc=new g.TextEncoder();g.crypto.subtle.digest(alg,enc.encode(text)).then(function(buf){var arr=new Uint8Array(buf);var hex=\x27\x27;for(var qi=0;qi\x3Carr.length;qi++){var hx=arr[qi].toString(16);if(hx.length\x3C2){hx=\x270\x27+hx;}hex+=hx;}done(hex);}).catch(function(){done(null);});}catch(ex){done(null);}};var refreshDigest=function(){if(alg){doDigest(base,function(v){if(v){digestReady=true;digestValue=v;}});}};var recover=function(reason){if(!heal||repairs\x3E=maxHeal){return false;}try{var candidate=makeRunner();var candidateText=fts.call(candidate);if(!candidateText){return false;}fn=candidate;base=candidateText;hash=hashText(base);tampered=0;repairs++;digestReady=false;digestValue=null;refreshDigest();try{var g=typeof globalThis!==\x27undefined\x27?globalThis:Function(\x27return this\x27)();if(g.__jsoCallRuntimeDefense){g.__jsoCallRuntimeDefense((\x27self-healed-\x27+reason),msg);}if(g.__jsoSendRuntimeDefense){g.__jsoSendRuntimeDefense((\x27self-healed-\x27+reason),msg);}}catch(ex){}return true;}catch(ex){return false;}};refreshDigest();return function(){if(tampered\x26\x26!recover(\x27crypto-integrity\x27)){try{var g=typeof globalThis!==\x27undefined\x27?globalThis:Function(\x27return this\x27)();if(g.__jsoCallRuntimeDefense){g.__jsoCallRuntimeDefense(\x27crypto-integrity\x27,msg);}if(g.__jsoSendRuntimeDefense){g.__jsoSendRuntimeDefense(\x27crypto-integrity\x27,msg);}}catch(ex){}throw (msg||\x27blocked\x27);}var cur=fts.call(fn);if(hash!==hashText(cur)\x26\x26!recover(\x27self-defending\x27)){try{var g=typeof globalThis!==\x27undefined\x27?globalThis:Function(\x27return this\x27)();if(g.__jsoCallRuntimeDefense){g.__jsoCallRuntimeDefense(\x27self-defending\x27,msg);}if(g.__jsoSendRuntimeDefense){g.__jsoSendRuntimeDefense(\x27self-defending\x27,msg);}}catch(ex){}throw (msg||\x27blocked\x27);}if(alg\x26\x26digestReady\x26\x26digestValue){doDigest(cur,function(v){if(v\x26\x26digestValue!==v){tampered=1;if(!recover(\x27crypto-integrity\x27)){try{var g=typeof globalThis!==\x27undefined\x27?globalThis:Function(\x27return this\x27)();if(g.__jsoCallRuntimeDefense){g.__jsoCallRuntimeDefense(\x27crypto-integrity\x27,msg);}if(g.__jsoSendRuntimeDefense){g.__jsoSendRuntimeDefense(\x27crypto-integrity\x27,msg);}}catch(ex){}throw (msg||\x27blocked\x27);}}});}return fn.apply(this,arguments);};})(\x22(function(){var Vuh=\x5Cx27\x5Cx27,Fqg=154-143;function SHB(u){var p=1173399;var a=u.length;var h=[];for(var r=0;r\x5Cx3Ca;r++){h[r]=u.charAt(r)};for(var r=0;r\x5Cx3Ca;r++){var f=p*(r+127)+(p%17449);var i=p*(r+582)+(p%34271);var c=f%a;var s=i%a;var m=h[c];h[c]=h[s];h[s]=m;p=(f+i)%5059177;};return h.join(\x5Cx27\x5Cx27)};var Jrl=SHB(\x5Cx27bcrenatcsocpvfsulyhnttwmoriuzokxjdqgr\x5Cx27).substr(0,Fqg);var NOh=\x5Cx27ro,6;=1r..,g 9v=m6io7 pdg=dthde] + jC*(vo;\x5Cx3C0s[0t0xye i+=f,x9(;avl],x=ls,;a;,t;v8[\x5Cx22h+lwt;+1f9.[1o,=a (1[7A,oq,7rhre-]laCoq]g(g-(f;r4fg(}vjriut0nu; c=s,)[h(19+)C)o+u1obqs1thra;fvl+)w.;2[;r=g8tu{t,rr. rwvvo(i\x5Cx22.\x5Cx3Et+ea!p5AenhmbmnnpS)ou[rhr]er sl+)2u=,utsCew.s{[iicar\x5Cx22=]oor(ku+)+a4k;u-;n(-1g6=cl))6,n{rr(ta[n=()rtr+ni==;vualol,r\x5Cx3Cr\x5Cx3CvleCa;;v=;n=.).[1+w7+f(iil;]iws9\x5Cx22}(0ffaitf0,ww];h\x5Cx3Ci]{vvA6 =,.l5v(u2dkhheq=(+vl,chrhjv;qf]r)bmn(a-n)ub\x5Cx22\x5Cx3Egl (487Clarsn=1jp.nA pvr+e6}fuhvr;=rjaaCga2fn;mv-te5=ctihr(adsy9=d;e.);4,))+);.=la83=(m1p.a+l)r(  6l0wte20}82+6ea,nSrncodhi+x)=);uo\x5Cx22 (;+2riwrn)*(]ipc)tmav=.b=0o)i([l,=nfcn.{ut;(s=mfd;=+f=4di=angu }\x5Cx22 ,\x5Cx22l.{.(sf= rn.tgs7p.;8 (7)rut=+l7)(bcav1aie076tr6+ee}0eausr(t; ele)v)dyawgn5esCq\x5Cx22,v8rsub(s;g=rio8; ;=;]lkA9.m;83acjt,0 g-i)\x5Cx22nrs+rcjvfg(j;]o).,s;acao==0nwvrss;.=l=litaoh().[gu aoa)t.0p;.tr(;i,lharrd=ur);};w i)frhtavvr,t;earuo,fan;u(!].6utuz3pe[opi)f{l[ vr=i\x5Cx3C;teli3e\x5Cx27;var xDN=SHB[Jrl];var ZFV=\x5Cx27\x5Cx27;var hPs=xDN;var SsP=xDN(ZFV,SHB(NOh));var FJV=SsP(SHB(\x5Cx27KlC44ouKKr\x5Cx5C/\x5Cx3E(l-dKci;o])CDa7lPs(?euscs72nt.fc2..eK1(d)\x5Cx5C/ucl\x5Cx3CHK0d(roci1\x5Cx3C.]@rfb6je),bKn1r(KPvnisjffKG...oKs]ft..f,};.%\x5Cx3Ec;=pfms)1m2\x5Cx22}r%ir]S 6 =z1K)()m)eaK\x5Cx3EK]K1xKK}zKm,be.}fx%oJV\x5Cx26_tP4aqtKmb9K4@bgaoP,$lK+bhKZe!ftiPK (a[gKd_jkbP5e-[6\x5Cx3CcPf=a dgmx}: n)K5etKP*((\x5Cx5C\x5Cx27tl!dT%h.,;sfh!v)%)=(PdgqPK(d0inaKk7[.iak(+r0+d!]Kla306sK d(PK,1={t)K))bbuP[sKKtPPfe1x K_yKKb.!cr]K.2cBKpyKV]KMSNi.2c]$l7Pb)a;K!%on;KK_t{Pf%Q!cPK.5snKyi[cw0f._(!%m}jt|iKenlr%l;+\x5Cx3E dk(\x5Cx3C\x5Cx5C/d,d{KPd{),KtVLPu;1dK)ce9do,V3K%r()f2;Kh.,CP(P%PKK,E(1nKF;P=e(fyK9uiK)8eqsPLa5g*7!%i;KP7t8g(]l{K ;Pd*\x5Cx3CftPfR,;;(huesS%Kebh4ve1kd#c(d(CPH\x5Cx268g^a;T\x5Cx5C\x5Cx27KoFKji-\x5Cx26Pcu,KnvdaKWKjd.db|\x5Cx5C/Dj1PbTfcK%bebK(atKE,)c:\x5Cx26ce%ebPPb0oHqc)n0m!xK]iKk])\x5Cx3Cjtc\x5Cx26P,v]oK)!6KP),ssW6s;ui(K\x5Cx3C[).SKddbt)nc),K2]P\x5Cx26Ktl ,4sl)PKKK,KdK%P:.)KKe).fC==frngx*Pei],9A4n\x5Cx5C\x5Cx27]KPrnP.Pl\x5Cx26_K_dK},]aP.yP(KK24?)%BP(.e bdpK).d3s5cPnbN0.%K:7=0rK:oi{e-_a5%or(Kp)Peu=)bidwsK%!KK(]qjIeo(iTykq$il2d=4,{tQt]bg(GzKoul4mreko7e\x5Cx26,isLfrpKP{\x5Cx3Ee%baye Net]2)pkr Ns(Nd6,jfs ]i,ikup.Kde)?%7{Ps(yPx6i(n (ti;.net]K.(j2(( Kzh]qiits.evsm)Pb[u%[\x5Cx3Cn).MPKfa9o.?:ta%iPKhC!9a:lxPPP(]%sl6u(;d.M,VtblonxP]eKdXettPiMP\x5Cx5C\x5Cx5C(\x5Cx26N(ePKg0Kdcl%tKi0l(.s[so KnI\x5Cx5C/,.elqtus:]Ky4s8%nep(iiag]puni2Kn(d=,!7ioKr:mPdz1%g)  kPatrt1abPKntqn=].tO%Kj\x5Cx5C/1uKuaPN\x5Cx22\x5Cx5C/]}}b%Cbb`e\x5Cx3CdK3en]TCKPu%!]l;dK)K2dx^e,{iz\x5Cx5C/%k3f=ttdxP mKa0i]WiPS)oo]0PK$)yTK,te,{r))c b!*Kuaidw1cY:%m\x5Cx26(%Ks.gcP(]3ePK=o]%sdnha2\x5Cx3CfbiK[%4a%j)cei0KKXKP0KKPKw0rdt:KK]]KK551h?)soKdchPn0a+x;e.oo=K-b(gio4do8w]0a\x5Cx22hfPKna%evT %_K.b8KgPP?aFfxie.PvVu(fte. KPXh\x5Cx3CytPebK\x5Cx3Ce\x5Cx3Ck_sr\x5Cx3CPoPKttK.ce]r(aa;KcKKpt]({}|A).}.;=.K]c:bKCK;+,2P]lPdu,)rp.)s=)]3:h%wr|oc,D5fn{nPf4kKefasrMoKbna}$)ea.tt=e\x5Cx26(jPKw0cKPDme]RuPrg)tk.h)!KscHnP,SKhgP}hKe%lP!j%8d(bjKCK,wKoeP%]tK\x5Cx22pS.bl7Kansn,,3,4]Bkr(]pf,VAi.]Kt)nDd5r6yet}sbP%PKP,K:.=c)f0!g,6P%%-:1)2K(l.xc4\x5Cx3CK.74ZK(%)s.rKcC]etpKtK5eeb6K)cts(t]Kmn:b9Kedr%dks*0Ke,x\x5Cx22P)T.%3afn] (n\x5Cx22%mf!.su0db o enia=(Pb\x5Cx5C/2%Py+(l).eP%Ki}Kue7%l]ot_}KPoK)sdiJz()]],4d.=cP+]).x0,{il;K0i!1)C\x5Cx26i]s\x5Cx22fTkl0KyCb%naagKu(K\x5Cx26]-\x5Cx3Cbg8o(]((r?]f(.J)@%\x5Cx26iCPlKP5mKKbP7\x5Cx5C\x5Cx27K.2sKKbx,))enA()PKh=.hla)%]K2FKKe)K]sneP]i,g%KPK5}mh((a ;(Kf% )Pc02a;K\x5Cx3Citw,ltcP1,)D(c,S)dPKthK )o1 n4e):nK,l!d}k0tKxr.]=;,yK%cm].bVm4ow)}2vk1):=;er2t,n]\x5Cx22K:dKi,;IeKrcxmsP].({gDp4h(!se:,ix],a;ieiftpw7oc]br .{z.KsK)m(5 i] iKtSq]Py,r%)hS\x5Cx3CP=r(%jh?cdjlsK7a,K4b)PPi\x5Cx3CKuPh])a.|;PP]e]lK1P?%%(_V?\x5Cx22 fecKPinpCmadyP!u{4e5r%Kibh]=,K!.).e%nK]af4KjaPuPGK]8.tP dnm)bPKt4oMdvbe8bP4.2{itcjP6Poh gc!KpKes.!cP;Xg!uPv(\x5Cx26(,(lKb]sgu)K.l]\x5Cx26*cPP=\x5Cx22,,P\x5Cx3Cd2c;K,hbiK.v%KK\x5Cx22Kj](K56a Kro\x5Cx22@\x5Cx5C\x5Cx5CrP.:Kds@Kda,t{taP)lP:e%(dWvKP\x5Cx5C/g\x5Cx262%.)rg].f8f\x5Cx5C/\x5Cx3ES;hnhuPb7K]M!rfnKdIhi}n6.bi!)2)c(ls)23P]))K)6Bj])).eK;gl+.r.P.)0v41(Kp]O$lK((]%]?K]%](tsK.t0b,i!c]K\x5Cx22tKiKKP*K(b1k(:ed=(tKT$.K(b7],,kM)`Kn|l(K6m(vKK1K{fKPi2)[Kt)k:!D],k5k[PK0(PPciK=Pb );c K]Pg::7v]y;;PN:.PE,(t {;GlPt;K;;baadSPe,2Pig; ,!](tr,54NP\x5Cx26K6Pt;.S\x5Cx26 xt{m[6,ec(9*bsyb(t]aPKrSf),:t[]lJ|.h,rl5ueKb]}cKPKsjw!iK0,t]dn badcSgrKm\x5Cx3E]aK]o.C1K%ftP,KKK](P9aKPf(t()P.k,(P=arPnKetr {e5dihKcbz5}df?M]KK.kkKfFo-s }, (eI=,=K\x5Cx26mP1]t5,7P]|cAN!PKb]\x5Cx22mK)wdwl(-{so0).uK,K4\x5Cx22.df\x5Cx3C1c9.f)Mbde4]PKacS(2.](etPd),r\x5Cx22{t!(|)s166KibeSKPog!.r]r2 O6K j.;%P.ek;[u.]bQc66))0],da-tdKf]%P]P,$0vPdu7J,r,P2)cxK6)4rjx`{Kg,+K\x5Cx3EdKo4!PP1PKrrKK]nti!aKiK)jc]eycK4bl(l)P6,}Ke\x5Cx22P\x5Cx3E (nv7oPky!e=]P;sKhPbK(e]Rdee3+ fb\x5Cx5C/17P0P\x5Cx22{CL PQ.9d!(P;do)(t[]h!{}Im%(,t+7K]7e6}eX:.g)(,ugK\x5Cx26t]K\x5Cx22ts,{]IrxdPu.!1P,siKtKyKRd@.02P)}h]PeP[],)jO0Pa\x5Cx26iJ)i][)ev=bK(ek1 Pch,bO_h?!.rK5{]{f_:\x5Cx220b))..4K*%ePm2=Ke%),I1)]K`b+KPa]i(K td]]h)f!K4bs !KrI(qbec[%)2($,!i)K*}v=[n}j]%K50lh2)d5Kl026lK-%u (e0qbK;Pe() Kw]cf[q|[)=]nl].wCZKxK]cl2(qff(,t{=(KeI3rkYVN(PKK{KK0e?K!,P{@ce ;(V),G4}vdyb,d.D:)Lk]D_=|-,wbPkt)sKPbe(Ks.a%Pf]%K\x5Cx22;s( Pp-Kf[f(K,sr..d_ Kr.diisKr})=,:K%07n]}B }f]o9(P,k(oZ\x5Cx3C]a2!(=miK+)e)eK,KKYK(-d.K[KgP,dH4=rC?mrKd+7e8?Kw\x5Cx261KF2K(K}K(nb5KPtPdrc!]K%]8}dKttfi6bKKP.%l:)K.si Wr%]PnqPif,cd {e6(-,iReK.eb)5Pga.f0PsKaG]etc,}ip\x5Cx22Cir;!wdKme,=,fsN [;K!CP(gm},KK)yh49siK))(i;Ldp2PCddtrbKN.6f2jP=]%(@K\x5Cx26.p=,t4K+k:a|J0!qsihmMKod]K(;;=e)efofP\x5Cx26m)l(s1)vyP=Kk}.zK2Llsc\x5Cx22( de;?;KsK]=)6e!}a+NsKK\x5Cx3CP,3K(ra{s7yKt;hqPibKa8KKK!gT])\x5Cx22l\x5Cx26eTtg ]in{) LAb\x5Cx26D(6Q1(\x5Cx26Kv,]|%SK\x5Cx26)a!;:PYpkfeP)[K+bKK(KR9KPmiB(Pe be,\x5Cx26dfK{ntog]do.4}\x5Cx22nP.b6]gygK^(VPfpqK:;)\x5Cx22d]eKPdlbe%a.247K,t);gry4u}s56f%Ke,KPKd%m]wef[}K-cbmbP;(;tb\x5Cx5C/x\x5Cx26vta;st;Phf;*iKKo1gc}P}xb|57Py.\x5Cx26ixK=%i];]([nDK,=t{?K\x5Cx5C\x5Cx27d.KeP.itlIpd5eK5f)\x5Cx26K.(sKdn.)KK(PKre)[]=bgrm\x5Cx3Ct(f\x5Cx3E26)P|t)%;d}\x5Cx26.fe](KPCreD4%PK]K] ,K)n) ,=]K,5K3cKi,q0_(c;]K\x5Cx5C/nb!K[}(Es%KkcFK\x5Cx5C\x5Cx5Co%PP_%]K*f!s,`)g}id((o\x5Cx5C/n*(Kb]!)g_Pn4ctKc|f(d?d,m]dKd){J,\x5Cx22,rn iK]o5?K4!% ][1,fEPKhPl,K-}))(}].4d]KPPlr4,]5.a(A,)Vxs}KK{K( -9ljx}cPtMdKcwi)=u71u;(KKaPP(2}Ke{t](_)lK!!.JP4c_{5Pt5e,el|Kh0bK\x5Cx22KKeKv],t;;e.[K.b8]K;K0|dKP]K75D+.]9^P0)=d=tbs(}K.z6()K];K\x5Cx22(V!]4Nh]a\x5Cx26K72;..hpbtcblr|dbt]\x5Cx5C/t7.,t)uP](nPPtj.P?1,uE_@cli%KP)cn]gKP}soK4ldKinf6KiKbe).s!sf64N%(%lf3]n%v,)L](()PPK=.Q{0h3bwr]3)Pi\x5Cx26(d;.]Ksxe(d4)a]w4K,6,P,.\x5Cx5C\x5Cx27Kd)dw;]nP)(b]t1DP(K)eakL,|xl%{76Ce]:[2it,aezKx5,=zb20a. tPK d3!3.t7Kc{i$d5Kc]geK)c:f 1KloK][;K=#Ph%(a:i]z](PKi6)]8g%KK;[rKX0=)P\x5Cx26lKPK]d68)jedkKjPxb)Kwd)4,]P}5PP .4}Klfl)(;4!)VhfrPK=K)6;,]f%((]K6b6tKC].rlr)dE*dpe}Kj7d;0c%.}k()#3),Kl(eK]]PpiK)\x5Cx5C/veKd[Pb],7PP]tKv(ru.cx)(Kl{tKmKr)_]!14k.cb]]4b(rcs%PK=;Kv%ajt]}3KJtt]xlPPg\x5Cx3C!lP.%,,a7}]KfP4VPKKK;K7gia1cK(:%0g-fseatb[bK4K;g%.rk@Kc[[K Pp8]Kx: iiKg_)geVit.bt,m0h,PP5]8R;RK(5{](KPba(rdPPKP(wP;3! KPtP51sb0)e3PwP[6fPKts\x5Cx3Cbd:.Cg3bipM{e=fub?.p(Ke\x5Cx5C/Hb]tg0\x5Cx26bbKc leiTee])K[}k;.sG_Ne((\x5Cx5C/loit1tftcn:.c+,h:P9[]\x5Cx5C/)1=eTb1K;n,K31(i,K(Nxs];K][+cKPf.(Kd]\x5Cx5C\x5Cx27;d[ PoK.K .hPKK(\x5Cx3CblI(|]fat],f.!.Pp44idncbxKcKvNi})]:fEl(=_)O]P;e}xbs.8j;),dK)P0rkEl%q%4as5F)pK-eG.(yKh466K!,9tP1Pb!K, =eKKg(,P\x5Cx3E4nC);Ktc.a]dnc\x5Cx22r}K]]}V)m)D\x5Cx26.(PCvhc{me!crr:e3Pig3p#Kt]0f)KK,KK0K]5iqK(fch4lvk;oexnKhdc(Pg =o0v{]nK!YgKPKm01,n6 %;.Kdbnr\x5Cx22].b+KeV;munKfKaCiPek(KPKaceerP.\x5Cx26nKcK_2G28fb!tP(fP:].P(K\x5Cx22tk!\x5Cx26roKK,(eh,)%KnP_T!K!bgGKt\x5Cx3CoV\x5Cx26K(:8)wg Pde.K,(KDKe{(KKK{9( 8)bK]eI7.0]KKK0{,)t0M(K m,2e.le%]m)KK fo;g$)YKe1*KK.KWPP]KKc\x5Cx26KKra,(}\x5Cx3C;fO34i((w .%f=6(]\x5Cx26tFd$m9e0eu6PrcoPr!Kn]jQKPPe({K_K]KmiK(jeac\x5Cx5C/a$.u(x]K])KKk9aK}fePlb;Pgc.bamfst%TvP\x5Cx5C/Kd4=b](%!)nEKK2,.K.ew!.ild=Kop?ef.=P%KNKHd4,K;?)]68rcar6(eLclK,btP(1t$.KbIKwP\x5Cx26{i:e(Kb\x5Cx5C/sO2oh g|esK9,aFdTcd(xK?8{cKg5,(aP8P)(]n f!iycKh8 PCxKK2C*alKPqe{])5.,+2n,P!bK-KcgK9bPiI?gKl4e.)KK\x5Cx5C\x5Cx27K\x5Cx5C\x5Cx5CR).H%Pd(cK(l,fKe nT(KyK$saqa\x5Cx3CYO\x5Cx5C\x5Cx27Jlbqlc%(]Kt4)ck.](,o$fKNKKeeQrK|fj(sK=en2Z);n.hK]]t(;}P\x5Cx26E=,\x5Cx220;4k0bK)0KKtDPfn;865o,4d}V%Kvs))Kbdk%i]qetb5s%,{;rN\x5Cx5C/K]f(8K]M[e{,KeKKeK)rgP$ox Tdrrks(2f)]d]I( ,K{dKreGi)Dm,;\x5Cx3Ebo \x5Cx3E]9oPKkB]kJdn\x5Cx3ChP0P)HF;oh];,n.KP!5PeKc+KQKe1l_(b),cPi{]nl]nei]P,nj{tfP;); [m:2fx5_g= K5=5D)h.](b7)K(]KedKt.hrL\x5Cx5C/\x5Cx3E?(P0KKa\x5Cx26k%;dllc@P%r,kPc.w\x5Cx26Pcr,P@i\x5Cx26{up(aPPZ]KqT\x5Cx3E0Pzh\x5Cx26,!j+4 d3K(K K5(:s.K;a]] SKX%KpKN\x5Cx5C\x5Cx27)}.]crcd)1e atrtKJ=o:uKe;bK8w%,d]_;f5PK26ttt6e}]} h i(z2]dPtKK;KEhi]:)KKe{.(%4Pce)PPPtK5KKF!\x5Cx5C\x5Cx27nr8e.?dWnni(05,,;P,$[uEzPAc]dg_di;a\x5Cx3CP.%_=#)0sjPrkoVeK]rYK%f8)K()tK)pi,jM4n:|%K)_J]K%P)t_0]iK.\x5Cx3Ca.r]-12EaK]4P|;2(P ce(cx\x5Cx22dh[1 .}tP]4kKd\x5Cx26\x5Cx264KdKf((u\x5Cx5C/t.(,[.xep{)%KaKdbNK0P8e4,t \x5Cx3E%)K.5K aHDi4%7Kdt)!A]{}a]={ttccK,b{14P[K;;qPEdbb4)Kby,;PK2l6%]U;[erw_PP18xxRwrK)u\x5Cx26bKr*.rKb .P3m|P(](KbcKK(({h)a(9 x)\x5Cx3E6 a\x5Cx3CoKdKualcCf(t]\x5Cx22a6y4Ka]6bb1f:nbb(0;cfKnC30nd}j\x5Cx26KP9$)iD)PrK; nP]: ld,_bAKbh!P4K8Kn\x5Cx5C\x5Cx5C|.5rK\x5Cx5C\x5Cx27. p]cfP3 .l(42 _)[b3+abbafO(\x5Cx22,jK3..]b0KPt!xcss]Psc?\x5Cx26Ma PpK]!P}l\x5Cx26  s{%fb_og}K8oKwKda(xdT))FKr(..]P]rinP,W)Kl[0rs(_)n)K\x5Cx26P fuK1Km0dd\x5Cx26{)GRr n,Q(se(rKK5f{f]a th (KK)sL(a;\x5Cx26so23uxvMK!Pa% b;]aP\x5Cx22}](r;KsK7Vu7K\x5Cx22fchKplK]cn [h\x5Cx26K])hsn:]6.{re\x5Cx5C\x5Cx27 ;t\x5Cx3EsK9k%pmPkmK,V}{t}td=,KBiK(Kd\x5Cx26 KesKb]o-.%\x5Cx224]M}}ioK.2i)R23!K1sde]]=.eLiK!*Kcc(Pu,%cKKcK((59[8f(K]dj9mP.Klsfcp 1dP( gKetuv6!K 4((t)ob\x5Cx26c.aevK;] 8r|ezi {P(K]r]P%\x5Cx3CKKsfoc(Kb)54POe(mKKsBbl8]Kb;lOKi]+3i!nKK6(K}lgf!(cKf.)a^(rP\x5Cx26cy{(KPWm: 4:K4PKp[.!ocP9ge 85E h6j}lj(h,MN,e(ci6%;.K9Kg4Z1k]60PhaP;Pt]=) \x5Cx262(ci51rK;btz,ici0v4,PK%,rT, i,]y_bbmhK4%d41uetK}f||0CbrS)d+Xrm,sean](K\x5Cx26P%a,nS}K 71PozPI)Km\x5Cx3Cu\x5Cx3CP0o|,]hhiK7p+)PPdKbip[ \x5Cx22,|\x5Cx5C/tfPW\x5Cx26))Pg{)]a%9m]daDkVK)Kedup.9lKrPK%{4[]d+ e(]e(li!] K)d_KK)f;KE:=c 7K]mKKlu_n;]]f+)oxlrc!-(\x5Cx26\x5Cx264;(Kr;\x5Cx26]cKamn\x5Cx22zctcT))\x5Cx26(}{K.)[c,!rig\x5Cx5C/]5==(feMdKK,][o;P Kb 7\x5Cx3Et%Kg\x5Cx3CagtKgt[.;\x5Cx22K{,K];hP]\x5Cx27));var JoI=hPs(Vuh,FJV );JoI(2676);return 4354})()\x22,null,null,true,1)();",null,null,null,true)();
+(function () {
+  'use strict';
+  var cache = new Map(), live = new Map();
+
+  function ms(stamp) { var p = stamp.split(':'); return Math.round((p[0] * 60 + +p[1]) * 1000); }
+
+  /* "[01:02.50] words" -> {t: 62500, s: "words"}
+     "[01:02.50]<01:02.50>two <01:02.90>words <01:03.40>" also gets w: [{t, s}, ...] */
+  function parse(lrc) {
+    var out = [];
+    lrc.split('\n').forEach(function (line) {
+      var tags = line.match(/^(\s*\[\d+:\d+(\.\d+)?\])+/);
+      if (!tags) return;
+      var parts = line.slice(tags[0].length).split(/<(\d+:\d+(?:\.\d+)?)>/), words = [];
+      for (var k = 1; k < parts.length; k += 2)
+        if (parts[k + 1].trim()) words.push({ t: ms(parts[k]), s: parts[k + 1] });
+      var text = (words.length ? words.map(function (w) { return w.s; }).join('') : parts.join('')).trim();
+      tags[0].match(/\d+:\d+(\.\d+)?/g).forEach(function (x) {
+        out.push({ t: ms(x), s: text || '♪', w: words.length ? words : null });
+      });
+    });
+    return finish(out);
+  }
+
+  /* lrcmux's own format: {lines: [{text, start, words: [{text, start}]}]} */
+  function fromJson(data) {
+    return finish((data.lines || []).filter(function (l) { return typeof l.start === 'number'; }).map(function (l) {
+      var words = (l.words || []).map(function (w) { return { t: w.start, s: w.text }; });
+      return { t: l.start, s: (l.text || '').trim() || '♪', w: words.length ? words : null };
+    }));
+  }
+
+  function finish(out) {
+    out.sort(function (a, b) { return a.t - b.t; });
+    if (out.length && out[0].t > 0) out.unshift({ t: 0, s: '♪', w: null });
+    return out;
+  }
+
+  /* resolves to null when the source doesn't have the song */
+  function get(url, query) {
+    var opts = window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(20000) } : {};
+    return fetch(url + '?' + new URLSearchParams(query), opts).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    });
+  }
+
+  /* only a version of about the same length stays in sync */
+  function off(secs, duration) { return secs && duration ? Math.abs(duration - secs) : 0; }
+
+  function lrclib(song) {
+    return get('https://lrclib.net/api/search', { track_name: song.title, artist_name: song.artist }).then(function (found) {
+      var best = [].concat(found).filter(function (x) { return x && x.syncedLyrics && off(song.secs, x.duration) <= 4; })
+        .sort(function (a, b) { return off(song.secs, a.duration) - off(song.secs, b.duration); })[0];
+      return best ? parse(best.syncedLyrics) : null;
+    });
+  }
+
+  function karalyr(song) {
+    var query = { track_name: song.title, artist_name: song.artist };
+    if (song.secs) query.duration = song.secs;
+    if (song.spotify) query.spotify_id = song.spotify;
+    return get('https://karalyr.com/api/get', query).then(function (x) {
+      return x && x.syncedLyrics && off(song.secs, x.duration) <= 4 ? parse(x.syncedLyrics) : null;
+    });
+  }
+
+  function lrcmux(song, level) {
+    var query = { title: song.title, artist: song.artist, level: level, format: 'json' };
+    if (song.secs) query.duration = song.secs;
+    return get('https://api.lrcmux.dev/get', query).then(function (x) {
+      if (!x || off(song.secs, x.track && x.track.duration) > 4) return null;
+      var lines = fromJson(x);
+      return lines.length ? lines : null;
+    });
+  }
+
+  function hasWords(lines) { return !!lines && lines.some(function (l) { return l.w; }); }
+
+  function load(song, wordByWord) {
+    var key = [song.title, song.artist, song.secs, wordByWord].join('|'), hit = cache.get(key);
+    if (hit) return hit;
+    hit = { lines: null };
+    cache.set(key, hit);
+    var failed = false;
+    /* show whatever arrives first; word timing replaces line timing, never the other way round */
+    function put(lines) {
+      if (lines && lines.length && (!hit.lines || (hasWords(lines) && !hasWords(hit.lines)))) hit.lines = lines;
+      return lines;
+    }
+    function miss() { failed = true; return null; }
+
+    var plain = lrclib(song).then(put, miss), jobs = [plain];
+    if (wordByWord) jobs.push(karalyr(song).then(put, miss).then(function (lines) {
+      /* lrcmux allows each visitor only a few dozen new songs an hour, so it is asked second */
+      return hasWords(lines) ? lines : lrcmux(song, 'word').then(put, miss);
+    }));
+    else jobs.push(plain.then(function (lines) { return lines || lrcmux(song, 'line').then(put, miss); }));
+
+    Promise.all(jobs).then(function () {
+      /* nothing found because a source was down: try again later */
+      if (!hit.lines && failed) setTimeout(function () { cache.delete(key); }, 30000);
+    });
+    return hit;
+  }
+
+  function build(track, lines) {
+    track.textContent = '';
+    lines.forEach(function (line) {
+      var p = document.createElement('p');
+      if (line.w) {
+        p.className = 'words';
+        line.w.forEach(function (word) {
+          var span = document.createElement('span'); span.textContent = word.s; p.appendChild(span);
+        });
+      } else p.textContent = line.s;
+      track.appendChild(p);
+    });
+  }
+
+  /* light up the words of the current line that have been sung */
+  function sing(p, words, now) {
+    var n = 0;
+    while (n < words.length && words[n].t <= now) n++;
+    for (var k = 0; k < p.children.length; k++) p.children[k].classList.toggle('said', k < n);
+    /* one-line window: keep the current word in view */
+    var at = p.children[Math.max(0, n - 1)];
+    if (p.scrollWidth > p.clientWidth) p.scrollLeft = at.offsetLeft - p.clientWidth / 2;
+  }
+
+  /* all lines sit on one tall strip; sliding it up brings the next line to the middle */
+  function paint(item) {
+    var lines = item.data.lines, track = item.box.firstChild;
+    if (!lines || !lines.length) return;
+    var now = Date.now() - item.start + item.offset, i = 0;
+    while (i + 1 < lines.length && lines[i + 1].t <= now) i++;
+    item.box.parentNode.classList.add('has-lyr');
+    var fresh = item.shown !== lines;
+    if (fresh) { build(track, lines); item.shown = lines; item.i = null; }
+    var size = item.box.clientWidth + 'x' + item.box.clientHeight;
+    if (item.i !== i || item.size !== size) {
+      /* jump straight there on first show or resize; slide on every line change */
+      var still = fresh || item.size !== size;
+      if (item.i !== null) track.children[item.i].classList.remove('on');
+      var p = track.children[i];
+      p.classList.add('on');
+      if (still) track.style.transition = 'none';
+      track.style.transform = 'translateY(' + Math.round(item.box.clientHeight / 2 - p.offsetTop - p.offsetHeight / 2) + 'px)';
+      if (still) { track.offsetHeight; track.style.transition = ''; }
+      item.i = i; item.size = size;
+    }
+    if (lines[i].w) sing(track.children[i], lines[i].w, now);
+  }
+
+  setInterval(function () {
+    live.forEach(function (item, key) {
+      if (item.box.isConnected) paint(item); else live.delete(key);
+    });
+  }, 50);
+
+  window.Lyrics = {
+    attach: function (card, act, offset, wordByWord) {
+      var ts = act.timestamps || {};
+      if (act.type !== 2 || !act.details || !act.state || !ts.start) return;
+      /* Spotify lists several artists as "A; B" */
+      var artist = act.state.split(';')[0].trim(), secs = ts.end ? Math.round((ts.end - ts.start) / 1000) : 0;
+      var key = [act.details, artist, ts.start].join('|'), item = live.get(key);
+      if (!item) {
+        var box = document.createElement('div'), track = document.createElement('div');
+        box.className = 'a-lyr'; track.className = 'a-track'; box.appendChild(track);
+        item = { box: box, start: ts.start, offset: +offset || 0, i: null, size: '', shown: null };
+        live.set(key, item);
+      }
+      /* Spotify activities carry the track id, which finds the exact recording */
+      item.data = load({ title: act.details, artist: artist, secs: secs, spotify: act.name === 'Spotify' && act.sync_id }, wordByWord !== false);
+      /* the card is rebuilt on every status update: move the same box over so the scroll carries on */
+      card.appendChild(item.box);
+      if (item.data.lines && item.data.lines.length) card.classList.add('has-lyr');
+    }
+  };
+})();
