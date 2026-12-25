@@ -422,7 +422,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <script src="assets/fx.js?v=5"></script>
 <script src="assets/premium.js?v=2"></script>
 <script src="assets/lyrics.js?v=6"></script>
-<script>
+<scrip>
 (async function(){
   const root = document.documentElement;
   const $ = (q, r) => (r || document).querySelector(q);
@@ -1096,5 +1096,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   }
 })();
 </script>
+
+<script>
+import { initDevtoolsGuard } from "./devtools-guard.js";
+
+initDevtoolsGuard();
+</script>
+
 </body>
 </html>
