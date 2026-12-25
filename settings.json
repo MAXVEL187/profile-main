@@ -137,8 +137,8 @@
     "pollSeconds": 10,
     "realtime": true,
     "maxActivities": 2,
-    "_lyrics_note": "Synced lyrics from lrclib.net next to the song. offsetMs: raise it if the lyrics run late, lower it (e.g. -500) if they run early.",
-    "lyrics": { "enabled": true, "offsetMs": 0 },
+    "_lyrics_note": "Synced lyrics next to the song (lrclib.net, karalyr.com, lrcmux.dev). wordByWord: highlight each word as it is sung, when a source has word timing. offsetMs: raise it if the lyrics run late, lower it (e.g. -500) if they run early.",
+    "lyrics": { "enabled": true, "wordByWord": true, "offsetMs": 0 },
     "texts": {
       "defaultName": "discord",
       "connecting": "connecting",

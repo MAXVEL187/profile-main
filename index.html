@@ -194,9 +194,14 @@ body{
 .a-track{position:relative;transition:transform .55s cubic-bezier(.25,.8,.25,1)}
 .a-lyr p{margin:0;padding:5px 12% 5px 0;font-size:14px;font-weight:700;line-height:20px;color:var(--dim);transform-origin:0 50%;transition:color .3s,transform .55s cubic-bezier(.25,.8,.25,1);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .a-lyr p.on{color:var(--strong);transform:scale(1.12)}
+/* word by word: unsung words of the current line stay dim */
+.a-lyr p span{transition:color .12s}
+.a-lyr p.on.words span{color:var(--dim)}
+.a-lyr p.on.words span.said{color:var(--strong)}
 /* two activities: a one-line window */
 .acts.two .a-lyr{height:22px;-webkit-mask-image:none;mask-image:none}
 .acts.two .a-lyr p{display:block;padding:0 12% 0 0;line-height:22px;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+.acts.two .a-lyr p.on.words{text-overflow:clip}
 /* narrow card: lyrics underneath */
 @container (max-width:520px){
   .act.has-lyr{flex-wrap:wrap;align-content:center;row-gap:8px}
@@ -416,7 +421,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 <script src="assets/fx.js?v=5"></script>
 <script src="assets/premium.js?v=2"></script>
-<script src="assets/lyrics.js?v=5"></script>
+<script src="assets/lyrics.js?v=6"></script>
 <script>
 (async function(){
   const root = document.documentElement;
@@ -996,7 +1001,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         c.dataset.start = ts.start;
       }
       c.appendChild(body);
-      if (g('discord.lyrics.enabled', true) && window.Lyrics) Lyrics.attach(c, act, g('discord.lyrics.offsetMs', 0));
+      if (g('discord.lyrics.enabled', true) && window.Lyrics) Lyrics.attach(c, act, g('discord.lyrics.offsetMs', 0), g('discord.lyrics.wordByWord', true));
       return c;
     }
 
@@ -1035,30 +1040,58 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       });
     }
 
+    /* live updates come over Lanyard's WebSocket; plain requests only fill in while it is down */
+    const realtime = g('discord.realtime', true) && 'WebSocket' in window;
+    let ws, hb, retry, tries = 0, isLive = false, pushes = 0, lastPoll = 0;
+
     async function poll(){
+      lastPoll = Date.now();
+      const seen = pushes;
       try {
         const r = await fetch(API, { cache: 'no-store' });
         const j = await r.json();
-        if (j.success) render(j.data); else throw 0;
-      } catch (_) { live.textContent = D('unavailable'); live.classList.add('off'); idle(D('unavailable')); }
+        if (!j.success) throw 0;
+        if (pushes === seen) render(j.data);  // never overwrite a newer pushed update
+      } catch (_) { if (!isLive){ live.textContent = D('unavailable'); live.classList.add('off'); idle(D('unavailable')); } }
     }
+
+    function connect(){
+      clearTimeout(retry); clearInterval(hb);
+      if (ws){ ws.onmessage = ws.onclose = null; ws.close(); }
+      isLive = false;
+      try { ws = new WebSocket('wss://api.lanyard.rest/socket'); } catch (_) { return; }
+      ws.onmessage = ev => {
+        const m = JSON.parse(ev.data);
+        if (m.op === 1){
+          ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: ID } }));
+          hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ op: 3 })), m.d.heartbeat_interval);
+        } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE') && m.d.discord_status){
+          isLive = true; tries = 0; pushes++;
+          render(m.d);
+        }
+      };
+      ws.onclose = () => {
+        clearInterval(hb); isLive = false;
+        // 1s, 2s, 4s ... up to 30s
+        retry = setTimeout(connect, Math.min(30000, 1000 * 2 ** tries++));
+      };
+    }
+
     poll();
-    setInterval(poll, Math.max(3, +g('discord.pollSeconds', 10)) * 1000);
+    // while live, still check once a minute in case the connection died without saying so
+    setInterval(() => { if (!isLive || Date.now() - lastPoll >= 60000) poll(); }, Math.max(3, +g('discord.pollSeconds', 10)) * 1000);
     setInterval(tick, 1000);
 
-    if (g('discord.realtime', true)){
-      try {
-        let hb;
-        const ws = new WebSocket('wss://api.lanyard.rest/socket');
-        ws.onmessage = ev => {
-          const m = JSON.parse(ev.data);
-          if (m.op === 1){
-            ws.send(JSON.stringify({ op: 2, d: { subscribe_to_id: ID } }));
-            clearInterval(hb);
-            hb = setInterval(() => ws.readyState === 1 && ws.send(JSON.stringify({ op: 3 })), m.d.heartbeat_interval);
-          } else if (m.op === 0 && (m.t === 'INIT_STATE' || m.t === 'PRESENCE_UPDATE')) render(m.d);
-        };
-      } catch (_) {}
+    if (realtime){
+      connect();
+      // phones and sleeping laptops drop the connection: start fresh on return
+      let hiddenAt = 0;
+      const resume = () => { tries = 0; connect(); poll(); };
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) hiddenAt = Date.now();
+        else if (!isLive || (hiddenAt && Date.now() - hiddenAt > 30000)) resume();
+      });
+      addEventListener('online', resume);
     }
   }
 })();
